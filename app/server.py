@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+import json
+import mimetypes
+import pathlib
+import sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote, urlparse
+
+from judge import run_submission
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+WEB_DIR = ROOT / "web"
+DATA_FILE = ROOT / "data" / "problems.json"
+
+
+def load_data():
+    return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, status, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = unquote(urlparse(self.path).path)
+        if path == "/api/problems":
+            data = load_data()
+            self.send_json(
+                200,
+                {
+                    "count": data["count"],
+                    "problems": [
+                        {
+                            "title": item["title"],
+                            "slug": item["slug"],
+                            "difficulty": item["difficulty"],
+                            "category": item["category"],
+                            "sourceUrl": item["sourceUrl"],
+                            "testCaseCount": len(item["testCases"]),
+                        }
+                        for item in data["problems"]
+                    ],
+                },
+            )
+            return
+
+        if path.startswith("/api/problems/"):
+            slug = path.rsplit("/", 1)[-1]
+            problem = next((item for item in load_data()["problems"] if item["slug"] == slug), None)
+            if problem is None:
+                self.send_json(404, {"error": "problem not found"})
+                return
+            code = (ROOT / problem["solutionFile"]).read_text(encoding="utf-8")
+            self.send_json(200, {**problem, "solutionCode": code})
+            return
+
+        file_path = WEB_DIR / ("index.html" if path == "/" else path.lstrip("/"))
+        if not file_path.resolve().is_relative_to(WEB_DIR.resolve()) or not file_path.exists():
+            self.send_json(404, {"error": "not found"})
+            return
+        body = file_path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mimetypes.guess_type(file_path.name)[0] or "application/octet-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        path = unquote(urlparse(self.path).path)
+        if path != "/api/run":
+            self.send_json(404, {"error": "not found"})
+            return
+        length = int(self.headers.get("Content-Length", "0"))
+        payload = json.loads(self.rfile.read(length).decode("utf-8"))
+        slug = payload.get("slug")
+        code = payload.get("code")
+        problem = next((item for item in load_data()["problems"] if item["slug"] == slug), None)
+        if problem is None:
+            self.send_json(404, {"error": "problem not found"})
+            return
+        if not isinstance(code, str) or not code.strip():
+            self.send_json(400, {"error": "code is required"})
+            return
+        result = run_submission(code, problem["testCases"])
+        self.send_json(200, result)
+
+
+def main():
+    if not DATA_FILE.exists():
+        raise SystemExit("missing data/problems.json; run scripts/fetch_llmforge_assets.py first")
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"listening on http://127.0.0.1:{port}")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

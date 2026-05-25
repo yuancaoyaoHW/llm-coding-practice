@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLMForge 题目测试台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <aside>
+      <div class="brand">LLMForge 题目测试台</div>
+      <input id="search" placeholder="搜索题目" />
+      <select id="category"></select>
+      <div id="problem-list"></div>
+    </aside>
+    <main>
+      <section class="header">
+        <div>
+          <h1 id="title">选择一道题</h1>
+          <div id="meta"></div>
+        </div>
+        <div class="actions">
+          <button id="load-solution">载入参考代码</button>
+          <button id="run">运行测试</button>
+        </div>
+      </section>
+      <section class="split">
+        <article>
+          <h2>题目描述</h2>
+          <div id="description" class="markdown"></div>
+          <h2>知识解析</h2>
+          <div id="explanation" class="markdown"></div>
+          <h2>公开测试</h2>
+          <div id="tests"></div>
+        </article>
+        <article class="editor-panel">
+          <textarea id="code" spellcheck="false"></textarea>
+          <h2>运行结果</h2>
+          <pre id="result"></pre>
+        </article>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
