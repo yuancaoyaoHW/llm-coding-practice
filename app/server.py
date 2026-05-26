@@ -89,6 +89,8 @@ class Handler(BaseHTTPRequestHandler):
                             "category": item["category"],
                             "sourceUrl": item["sourceUrl"],
                             "testCaseCount": len(item["testCases"]),
+                            "totalSubmissions": item.get("totalSubmissions"),
+                            "acceptanceRate": item.get("acceptanceRate"),
                         }
                         for item in data["problems"]
                     ],

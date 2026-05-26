@@ -23,7 +23,24 @@ class ServerApiTest(unittest.TestCase):
             web_dir.mkdir()
             (web_dir / "index.html").write_text("<!doctype html><div id=\"app\"></div>", encoding="utf-8")
             (data_dir / "problems.json").write_text(
-                json.dumps({"count": 0, "problems": []}), encoding="utf-8"
+                json.dumps(
+                    {
+                        "count": 1,
+                        "problems": [
+                            {
+                                "title": "Weight Init",
+                                "slug": "weight-init",
+                                "difficulty": "EASY",
+                                "category": "基础层",
+                                "sourceUrl": "https://llmforge.cn/problems/weight-init",
+                                "testCases": [],
+                                "totalSubmissions": 12,
+                                "acceptanceRate": 66.7,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
             )
             (data_dir / "interview.json").write_text(
                 json.dumps({"count": 1, "questionCount": 1, "categories": []}),
@@ -60,6 +77,9 @@ class ServerApiTest(unittest.TestCase):
                     self.assertEqual(get_json(port, "/api/learning-paths")["count"], 1)
                     self.assertEqual(get_json(port, "/api/papers")["count"], 1)
                     self.assertEqual(get_json(port, "/api/posts")["count"], 1)
+                    problem_summary = get_json(port, "/api/problems")["problems"][0]
+                    self.assertEqual(problem_summary["totalSubmissions"], 12)
+                    self.assertEqual(problem_summary["acceptanceRate"], 66.7)
                     self.assertEqual(
                         get_json(port, "/api/posts/config")["config"]["discussionMode"],
                         "REVIEW_REQUIRED",

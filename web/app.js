@@ -233,6 +233,18 @@ function problemDifficultyLabel(value) {
   return { EASY: "简单", MEDIUM: "中等", HARD: "困难" }[value] || value;
 }
 
+function problemStats(item) {
+  const submissions =
+    item.totalSubmissions === null || item.totalSubmissions === undefined
+      ? "暂无提交统计"
+      : `${item.totalSubmissions} submissions`;
+  const acceptance =
+    item.acceptanceRate === null || item.acceptanceRate === undefined
+      ? "暂无通过率"
+      : `${Number(item.acceptanceRate).toFixed(1)}% pass`;
+  return { submissions, acceptance };
+}
+
 function starterCode(problem) {
   if (!problem) return "";
   if (typeof problem.starterCode !== "string") return "";
@@ -314,20 +326,27 @@ function renderProblems() {
         items.length
           ? items
               .map(
-                (item) => `
-                  <a class="item-card problem-card" href="/problems/${item.slug}" data-link>
-                    <div class="card-topline">
-                      <span class="badge difficulty-${item.difficulty.toLowerCase()}">${escapeHtml(problemDifficultyLabel(item.difficulty))}</span>
-                      <span>${escapeHtml(item.category)}</span>
-                    </div>
-                    <h2>${escapeHtml(item.title)}</h2>
-                    <p>${escapeHtml(item.slug)} · ${item.testCaseCount} public cases</p>
-                    <div class="problem-card-footer">
-                      <span>本地公开测试</span>
-                      <span>查看详情</span>
-                    </div>
-                  </a>
-                `,
+                (item) => {
+                  const stats = problemStats(item);
+                  return `
+                    <a class="item-card problem-card" href="/problems/${item.slug}" data-link>
+                      <div class="card-topline">
+                        <span class="badge difficulty-${item.difficulty.toLowerCase()}">${escapeHtml(problemDifficultyLabel(item.difficulty))}</span>
+                        <span>${escapeHtml(item.category)}</span>
+                      </div>
+                      <h2>${escapeHtml(item.title)}</h2>
+                      <p>${escapeHtml(item.slug)} · ${item.testCaseCount} public cases</p>
+                      <div class="problem-stats">
+                        <span>${escapeHtml(stats.submissions)}</span>
+                        <span>${escapeHtml(stats.acceptance)}</span>
+                      </div>
+                      <div class="problem-card-footer">
+                        <span>本地公开测试</span>
+                        <span>查看详情</span>
+                      </div>
+                    </a>
+                  `;
+                },
               )
               .join("")
           : `<article class="empty-state"><h2>没有匹配的题目</h2><p>换一个关键词，或重置筛选条件。</p></article>`

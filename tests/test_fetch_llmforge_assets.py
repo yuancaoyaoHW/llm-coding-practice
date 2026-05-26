@@ -19,6 +19,8 @@ class FetchLlmforgeAssetsTest(unittest.TestCase):
                         "slug": "weight-init",
                         "difficulty": "easy",
                         "category": "basics",
+                        "totalSubmissions": 12,
+                        "acceptanceRate": 66.7,
                         "solutionCode": json.dumps({"python": "print('ok')"}),
                     }
                 ],
@@ -52,6 +54,9 @@ class FetchLlmforgeAssetsTest(unittest.TestCase):
 
             data_dir = root / "data"
             self.assertEqual(read_json(data_dir / "problems.json")["count"], 1)
+            problem = read_json(data_dir / "problems.json")["problems"][0]
+            self.assertEqual(problem["totalSubmissions"], 12)
+            self.assertEqual(problem["acceptanceRate"], 66.7)
             self.assertEqual(len(list((root / "solutions").glob("*.py"))), 1)
             self.assertEqual(read_json(data_dir / "interview.json")["questionCount"], 1)
             self.assertEqual(read_json(data_dir / "learning_paths.json")["count"], 1)

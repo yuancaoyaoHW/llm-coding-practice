@@ -65,6 +65,8 @@ def fetch_problems():
                 "slug": item["slug"],
                 "difficulty": item["difficulty"],
                 "category": item["category"],
+                "totalSubmissions": item.get("totalSubmissions"),
+                "acceptanceRate": item.get("acceptanceRate"),
                 "description": item.get("description") or "",
                 "explanation": item.get("explanation") or "",
                 "starterCode": item.get("starterCode") or "",
