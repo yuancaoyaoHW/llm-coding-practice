@@ -69,6 +69,27 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn("renderPage", main)
         self.assertNotIn("React/Vite frontend scaffold", main)
 
+    def test_problem_detail_react_workspace_uses_monaco_and_structured_panels(self):
+        pages = SRC_PAGES.read_text(encoding="utf-8")
+
+        self.assertIn("ProblemDetailPage", pages)
+        self.assertIn("@monaco-editor/react", pages)
+        for marker in (
+            "problem-workspace",
+            "data-mobile-workspace-tab",
+            "data-detail-tab",
+            "data-load-solution",
+            "data-run-tests",
+            "data-public-case-tab",
+            "data-run-case-status",
+            "data-run-stdout",
+            "data-run-stderr",
+            "data-run-traceback",
+            "recentRuns",
+            "/api/run",
+        ):
+            self.assertIn(marker, pages)
+
     def test_theme_click_handler_uses_dedicated_toggle_attribute(self):
         self.assertIn("data-theme-toggle", self.app_js)
         self.assertIn('closest("[data-theme-toggle]")', self.app_js)

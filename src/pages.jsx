@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Bookmark, CheckCircle2, Heart, LogIn, Search, Star } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Bookmark, CheckCircle2, Code2, Heart, LogIn, Play, RotateCcw, Search, Star } from 'lucide-react';
+import { Editor } from '@monaco-editor/react';
+import { requestJson } from './api.js';
 
 export const navItems = [
   { href: '/problems', label: '题库' },
@@ -30,6 +32,7 @@ export function routePath(pathname = window.location.pathname) {
 
 export function renderPage(props) {
   const path = routePath(props.path);
+  if (path.startsWith('/problems/')) return <ProblemDetailPage {...props} slug={path.split('/').filter(Boolean)[1]} />;
   if (path === '/interview') return <InterviewPage {...props} />;
   if (path === '/learning') return <LearningPage {...props} />;
   if (path === '/papers') return <PapersPage {...props} />;
@@ -146,6 +149,148 @@ export function AuthPage({ localState, onLocalStateChange, mode, path }) {
     onLocalStateChange({ session: { email, name: form.name?.value || email.split('@')[0], simulated: true, mode } });
   }
   return <><PageHero path={path} /><section className="auth-layout"><form data-auth-form={mode} onSubmit={submitAuth}>{mode === 'register' ? <label>昵称<input name="name" defaultValue="Local User" /></label> : null}<label>邮箱<input name="email" type="email" defaultValue={localState.session?.email || 'local@example.test'} required /></label><label>密码<input name="password" type="password" defaultValue="local-only" required /></label><button type="submit"><LogIn size={16} />{mode === 'register' ? '注册' : '登录'}</button></form></section></>;
+}
+
+
+export function ProblemDetailPage({ data, localState, onLocalStateChange, path, slug }) {
+  const summary = data.problems.problems.find((item) => item.slug === slug);
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState(null);
+  const [activeDetailTab, setActiveDetailTab] = useState('description');
+  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('problem');
+  const [activeCase, setActiveCase] = useState(0);
+  const [code, setCode] = useState(localState.problemDrafts?.[slug] || '');
+  const [runResult, setRunResult] = useState(localState.recentRuns?.[slug]?.result || null);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setDetail(null);
+    setError(null);
+    requestJson(`/api/problems/${slug}`)
+      .then((payload) => {
+        if (!active) return;
+        setDetail(payload);
+        setCode(localState.problemDrafts?.[slug] || payload.starterCode || '');
+      })
+      .catch((reason) => {
+        if (active) setError(reason instanceof Error ? reason.message : String(reason));
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+
+  if (!summary) return <><PageHero path={path} /><section className="notice"><h1>题目不存在</h1><p>{slug}</p></section></>;
+  if (error) return <><PageHero path={path} /><section className="notice"><h1>题目加载失败</h1><pre>{error}</pre></section></>;
+  if (!detail) return <><PageHero path={path} /><section className="detail-loading">Loading problem detail...</section></>;
+
+  const detailTabs = [
+    ['description', '题目描述', detail.description],
+    ['explanation', '知识解析', detail.explanation],
+    ['solution', '参考答案', detail.solutionCode],
+    ['submissions', '提交记录', '本地练习模式会记录最近运行结果。'],
+    ['discussion', '讨论', '讨论区会在后续接入社区数据。'],
+  ];
+  const selectedTab = detailTabs.find(([id]) => id === activeDetailTab) || detailTabs[0];
+  const currentCase = detail.testCases[activeCase] || detail.testCases[0];
+  const recentRun = localState.recentRuns?.[slug];
+
+  function updateCode(nextCode) {
+    setCode(nextCode || '');
+    onLocalStateChange({ problemDrafts: { ...(localState.problemDrafts || {}), [slug]: nextCode || '' } });
+  }
+
+  function loadSolution() {
+    updateCode(detail.solutionCode || detail.starterCode || '');
+  }
+
+  function resetStarter() {
+    updateCode(detail.starterCode || '');
+  }
+
+  async function runTests() {
+    setRunning(true);
+    setRunResult({ error: '运行中...' });
+    try {
+      const response = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, code }),
+      });
+      const payload = await response.json();
+      const nextResult = response.ok ? payload : { error: JSON.stringify(payload, null, 2) };
+      setRunResult(nextResult);
+      onLocalStateChange({
+        recentRuns: {
+          ...(localState.recentRuns || {}),
+          [slug]: { result: nextResult, updatedAt: new Date().toISOString() },
+        },
+      });
+    } catch (reason) {
+      setRunResult({ error: reason instanceof Error ? reason.message : String(reason) });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return <>
+    <section className="problem-detail-hero">
+      <a href="/problems">返回题库</a>
+      <p className="eyebrow">{detail.category} · {detail.difficulty}</p>
+      <h1>{detail.title}</h1>
+      <p>{detail.slug} · {detail.testCases.length} public cases</p>
+    </section>
+    <div className="workspace-tabs" data-mobile-workspace-tab>
+      {['problem', 'editor', 'results'].map((tab) => <button type="button" key={tab} className={activeWorkspaceTab === tab ? 'active' : ''} onClick={() => setActiveWorkspaceTab(tab)}>{tab}</button>)}
+    </div>
+    <section className="problem-workspace" data-active-workspace={activeWorkspaceTab}>
+      <article className="detail-copy workspace-pane-problem">
+        <div className="detail-tabs" role="tablist">
+          {detailTabs.map(([id, label]) => <button type="button" key={id} className={activeDetailTab === id ? 'active' : ''} data-detail-tab={id} onClick={() => setActiveDetailTab(id)}>{label}</button>)}
+        </div>
+        <h2>{selectedTab[1]}</h2>
+        <pre className="markdown-block">{selectedTab[2]}</pre>
+      </article>
+      <section className="editor-pane workspace-pane-editor">
+        <div className="runner-toolbar">
+          <h2><Code2 size={18} /> Python</h2>
+          <div>
+            <button type="button" data-load-solution={slug} onClick={loadSolution}>载入参考代码</button>
+            <button type="button" onClick={resetStarter}><RotateCcw size={14} />重置</button>
+            <button type="button" data-run-tests={slug} onClick={runTests} disabled={running}><Play size={14} />{running ? '运行中...' : '运行测试'}</button>
+          </div>
+        </div>
+        <Editor height="62vh" language="python" value={code} onChange={(value) => updateCode(value || '')} options={{ minimap: { enabled: false }, fontSize: 14 }} />
+      </section>
+      <aside className="result-pane workspace-pane-results">
+        <h2>公开测试</h2>
+        <div className="case-tabs" role="tablist">
+          {detail.testCases.map((test, index) => <button type="button" key={test.name || index} className={index === activeCase ? 'active' : ''} data-public-case-tab={slug} onClick={() => setActiveCase(index)}>{test.name || `Case ${index + 1}`}</button>)}
+        </div>
+        <section className="test-case">
+          <strong>{currentCase?.name || 'Case 1'}</strong>
+          <pre>{currentCase?.input || ''}</pre>
+          <pre>{currentCase?.expectedOutput || ''}</pre>
+        </section>
+        {recentRun && !runResult ? <p className="local-state-note">本地最近运行 · {new Date(recentRun.updatedAt).toLocaleString()}</p> : null}
+        <h2>运行结果</h2>
+        <RunResult payload={runResult} />
+      </aside>
+    </section>
+  </>;
+}
+
+function RunResult({ payload }) {
+  if (!payload) return <p className="run-empty">尚未运行。</p>;
+  if (payload.error) return <pre className="run-output" data-run-stderr data-run-traceback>{payload.error}</pre>;
+  return <div className="practice-output">
+    {payload.stdout ? <section data-run-stdout><strong>stdout</strong><pre>{payload.stdout}</pre></section> : null}
+    {(payload.results || []).map((item) => <section className={`run-case-card ${item.ok ? 'pass' : 'fail'}`} key={item.name}>
+      <div className="run-case-heading"><strong>{item.name}</strong><span data-run-case-status>{item.ok ? 'PASS' : 'FAIL'}</span></div>
+      {item.error ? <pre data-run-traceback>{item.error}</pre> : <div className="run-comparison"><pre>{item.actual}</pre><pre>{item.expected}</pre></div>}
+    </section>)}
+  </div>;
 }
 
 function toggleId(list = [], id) {
