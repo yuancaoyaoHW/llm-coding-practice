@@ -504,7 +504,13 @@ function renderProblemDetail(path) {
       <h1>${escapeHtml(detail.title)}</h1>
       <p>${escapeHtml(detail.slug)} · ${detail.testCases.length} public cases</p>
     </section>
-    <section class="detail-layout">
+    <section class="problem-workspace">
+      <article class="detail-copy">
+        <h2>题目描述</h2>
+        <div class="markdown-block">${compactMarkdown(detail.description)}</div>
+        <h2>知识解析</h2>
+        <div class="markdown-block">${compactMarkdown(detail.explanation)}</div>
+      </article>
       <section class="practice-bench">
         <article class="runner-panel">
           <div class="runner-toolbar">
@@ -553,12 +559,6 @@ function renderProblemDetail(path) {
           </section>
         </article>
       </section>
-      <article class="detail-copy">
-        <h2>题目描述</h2>
-        <div class="markdown-block">${compactMarkdown(detail.description)}</div>
-        <h2>知识解析</h2>
-        <div class="markdown-block">${compactMarkdown(detail.explanation)}</div>
-      </article>
     </section>
   `;
 }

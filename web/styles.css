@@ -1032,15 +1032,28 @@ h1 {
 }
 
 .detail-layout,
-.detail-loading {
+.detail-loading,
+.problem-workspace {
   display: grid;
   gap: 16px;
   align-items: start;
 }
 
+.problem-workspace {
+  grid-template-columns: minmax(360px, 0.9fr) minmax(520px, 1.1fr);
+  min-height: calc(100vh - 148px);
+}
+
 .practice-bench {
   display: grid;
-  gap: 14px;
+  grid-template-rows: minmax(420px, 1fr) auto;
+  gap: 0;
+  min-height: calc(100vh - 168px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .detail-copy,
@@ -1051,6 +1064,18 @@ h1 {
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+
+.problem-workspace .runner-panel,
+.problem-workspace .practice-tests {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.problem-workspace .practice-tests {
+  border-top: 1px solid var(--line);
+  background: #f8fafc;
 }
 
 .detail-copy {
@@ -1186,6 +1211,12 @@ h1 {
   padding: 16px;
 }
 
+.problem-workspace .runner-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .runner-toolbar {
   display: flex;
   justify-content: space-between;
@@ -1281,6 +1312,7 @@ h1 {
 [data-code-editor] {
   width: 100%;
   min-height: 420px;
+  flex: 1;
   resize: vertical;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1368,8 +1400,13 @@ h1 {
   }
 
   .detail-layout,
-  .detail-loading {
+  .detail-loading,
+  .problem-workspace {
     grid-template-columns: 1fr;
+  }
+
+  .practice-bench {
+    min-height: auto;
   }
 
   .runner-panel {

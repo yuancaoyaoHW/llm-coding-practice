@@ -34,7 +34,22 @@ class FrontendStaticTest(unittest.TestCase):
             ),
         )
 
-    def test_problem_detail_renders_practice_bench_before_problem_copy(self):
+    def test_problem_detail_uses_split_workspace_with_copy_before_editor(self):
+        detail_template = re.search(
+            r"function renderProblemDetail\(path\).*?return `(?P<template>.*?)`;\n}\n\nfunction renderRunResult",
+            self.app_js,
+            re.S,
+        )
+        self.assertIsNotNone(detail_template)
+        template = detail_template.group("template")
+
+        self.assertIn('class="problem-workspace"', template)
+        self.assertIn('class="detail-copy"', template)
+        self.assertIn('class="practice-bench"', template)
+        self.assertLess(template.index('class="detail-copy"'), template.index('class="practice-bench"'))
+        self.assertLess(template.index("题目描述"), template.index("data-code-editor"))
+
+    def test_problem_detail_preserves_copy_and_practice_surface(self):
         detail_template = re.search(
             r"function renderProblemDetail\(path\).*?return `(?P<template>.*?)`;\n}\n\nfunction renderRunResult",
             self.app_js,
@@ -45,15 +60,8 @@ class FrontendStaticTest(unittest.TestCase):
 
         self.assertIn('class="practice-bench"', template)
         self.assertIn('class="detail-copy"', template)
-        bench_index = template.index('class="practice-bench"')
-        copy_index = template.index('class="detail-copy"')
-        editor_index = template.index("data-code-editor")
-        description_index = template.index("题目描述")
-        explanation_index = template.index("知识解析")
-
-        self.assertLess(bench_index, copy_index)
-        self.assertLess(editor_index, description_index)
-        self.assertLess(description_index, explanation_index)
+        self.assertIn("data-code-editor", template)
+        self.assertLess(template.index("题目描述"), template.index("知识解析"))
 
     def test_problem_detail_renders_public_test_tabs_from_problem_data(self):
         weight_init = next(item for item in self.problems["problems"] if item["slug"] == "weight-init")
