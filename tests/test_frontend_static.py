@@ -31,6 +31,27 @@ class FrontendStaticTest(unittest.TestCase):
             ),
         )
 
+    def test_problem_detail_renders_practice_bench_before_problem_copy(self):
+        detail_template = re.search(
+            r"function renderProblemDetail\(path\).*?return `(?P<template>.*?)`;\n}\n\nfunction renderRunResult",
+            self.app_js,
+            re.S,
+        )
+        self.assertIsNotNone(detail_template)
+        template = detail_template.group("template")
+
+        self.assertIn('class="practice-bench"', template)
+        self.assertIn('class="detail-copy"', template)
+        bench_index = template.index('class="practice-bench"')
+        copy_index = template.index('class="detail-copy"')
+        editor_index = template.index("data-code-editor")
+        description_index = template.index("题目描述")
+        explanation_index = template.index("知识解析")
+
+        self.assertLess(bench_index, copy_index)
+        self.assertLess(editor_index, description_index)
+        self.assertLess(description_index, explanation_index)
+
     def test_uses_markdown_it_and_katex_for_markdown_rendering(self):
         self.assertIn("markdown-it", self.index_html)
         self.assertIn("katex", self.index_html)

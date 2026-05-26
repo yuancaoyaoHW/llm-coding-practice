@@ -405,37 +405,41 @@ function renderProblemDetail(path) {
       <p>${escapeHtml(detail.slug)} · ${detail.testCases.length} public cases</p>
     </section>
     <section class="detail-layout">
+      <section class="practice-bench">
+        <article class="runner-panel">
+          <div class="runner-toolbar">
+            <h2>本地运行</h2>
+            <div>
+              <button type="button" data-load-solution="${escapeHtml(slug)}">载入参考代码</button>
+              <button type="button" data-run-tests="${escapeHtml(slug)}">${state.running.has(slug) ? "运行中..." : "运行测试"}</button>
+            </div>
+          </div>
+          <textarea data-code-editor="${escapeHtml(slug)}" spellcheck="false">${escapeHtml(code)}</textarea>
+          <h2>运行结果</h2>
+          <pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>
+        </article>
+        <article class="practice-tests">
+          <h2>公开测试</h2>
+          <div class="test-list">
+            ${detail.testCases
+              .map(
+                (test) => `
+                  <section class="test-case">
+                    <strong>${escapeHtml(test.name)}</strong>
+                    <p>${escapeHtml(test.desc || "公开样例")}</p>
+                    <pre>input:\n${escapeHtml(test.input)}\n\nexpected:\n${escapeHtml(test.expectedOutput)}</pre>
+                  </section>
+                `,
+              )
+              .join("")}
+          </div>
+        </article>
+      </section>
       <article class="detail-copy">
         <h2>题目描述</h2>
         <div class="markdown-block">${compactMarkdown(detail.description)}</div>
         <h2>知识解析</h2>
         <div class="markdown-block">${compactMarkdown(detail.explanation)}</div>
-        <h2>公开测试</h2>
-        <div class="test-list">
-          ${detail.testCases
-            .map(
-              (test) => `
-                <section class="test-case">
-                  <strong>${escapeHtml(test.name)}</strong>
-                  <p>${escapeHtml(test.desc || "公开样例")}</p>
-                  <pre>input:\n${escapeHtml(test.input)}\n\nexpected:\n${escapeHtml(test.expectedOutput)}</pre>
-                </section>
-              `,
-            )
-            .join("")}
-        </div>
-      </article>
-      <article class="runner-panel">
-        <div class="runner-toolbar">
-          <h2>本地运行</h2>
-          <div>
-            <button type="button" data-load-solution="${escapeHtml(slug)}">载入参考代码</button>
-            <button type="button" data-run-tests="${escapeHtml(slug)}">${state.running.has(slug) ? "运行中..." : "运行测试"}</button>
-          </div>
-        </div>
-        <textarea data-code-editor="${escapeHtml(slug)}" spellcheck="false">${escapeHtml(code)}</textarea>
-        <h2>运行结果</h2>
-        <pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>
       </article>
     </section>
   `;

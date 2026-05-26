@@ -790,13 +790,18 @@ h1 {
 .detail-layout,
 .detail-loading {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(420px, 1.05fr);
   gap: 16px;
   align-items: start;
 }
 
+.practice-bench {
+  display: grid;
+  gap: 14px;
+}
+
 .detail-copy,
-.runner-panel {
+.runner-panel,
+.practice-tests {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -809,13 +814,15 @@ h1 {
 }
 
 .detail-copy h2,
-.runner-panel h2 {
+.runner-panel h2,
+.practice-tests h2 {
   margin: 0 0 12px;
   font-size: 16px;
 }
 
 .detail-copy h2:not(:first-child),
-.runner-panel h2:not(:first-child) {
+.runner-panel h2:not(:first-child),
+.practice-tests h2:not(:first-child) {
   margin-top: 22px;
 }
 
@@ -890,9 +897,8 @@ h1 {
   padding: 12px;
 }
 
-.runner-panel {
-  position: sticky;
-  top: 84px;
+.runner-panel,
+.practice-tests {
   padding: 16px;
 }
 
