@@ -62,6 +62,9 @@ const state = {
   editorCode: {},
   runResults: {},
   running: new Set(),
+  localState: null,
+  selectedInterviewCategory: null,
+  expandedInterview: null,
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -95,15 +98,19 @@ async function loadData() {
   state.loading = true;
   render();
   try {
-    const [problems, interview, learning, papers, posts, postConfig] = await Promise.all([
+    const [problems, interview, learning, papers, posts, postConfig, localState] = await Promise.all([
       fetchJson("/api/problems"),
       fetchJson("/api/interview"),
       fetchJson("/api/learning-paths"),
       fetchJson("/api/papers"),
       fetchJson("/api/posts"),
       fetchJson("/api/posts/config"),
+      fetchJson("/api/state"),
     ]);
     state.data = { problems, interview, learning, papers, posts, postConfig };
+    state.localState = localState;
+    state.selectedInterviewCategory =
+      state.selectedInterviewCategory || interview.categories[0]?.slug || null;
     state.error = null;
   } catch (error) {
     state.error = error;
@@ -111,6 +118,21 @@ async function loadData() {
     state.loading = false;
     render();
   }
+}
+
+async function saveLocalState(patch) {
+  const response = await fetch("/api/state", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  state.localState = await response.json();
+  render();
+}
+
+function toggleId(list, id) {
+  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 }
 
 async function loadProblemDetail(slug) {
@@ -399,10 +421,59 @@ async function runProblemTests(slug) {
 }
 
 function renderInterview() {
+  const categories = state.data.interview.categories;
+  const active = categories.find((category) => category.slug === state.selectedInterviewCategory) || categories[0];
+  const favorites = state.localState?.favorites || [];
+  const mastered = state.localState?.mastered || [];
   return `
     ${pageHero("/interview")}
-    <section class="card-grid">
-      ${state.data.interview.categories
+    <section class="interview-layout">
+      <aside class="category-rail">
+        ${categories
+          .map(
+            (category) => `
+              <button type="button" class="${active && active.slug === category.slug ? "active" : ""}" data-interview-category="${escapeHtml(category.slug)}">
+                <span>${escapeHtml(category.icon || "•")}</span>
+                <strong>${escapeHtml(category.name)}</strong>
+                <small>${category.questionCount} 题</small>
+              </button>
+            `,
+          )
+          .join("")}
+      </aside>
+      <section class="question-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">${escapeHtml(active?.slug || "interview")}</p>
+            <h2>${escapeHtml(active?.name || "面试题")}</h2>
+            <p>${escapeHtml(active?.description || "")}</p>
+          </div>
+          <span class="badge">本地模拟状态</span>
+        </div>
+        <div class="question-list">
+          ${(active?.questions || [])
+            .map((question) => {
+              const expanded = state.expandedInterview === question.id;
+              return `
+                <article class="question-item">
+                  <button type="button" class="question-title" data-toggle-answer="${escapeHtml(question.id)}">
+                    <span>${escapeHtml(question.question)}</span>
+                    <strong>${expanded ? "收起" : "展开"}</strong>
+                  </button>
+                  <div class="question-actions">
+                    <button type="button" class="${favorites.includes(question.id) ? "active" : ""}" data-toggle-favorite="${escapeHtml(question.id)}">收藏</button>
+                    <button type="button" class="${mastered.includes(question.id) ? "active" : ""}" data-toggle-mastered="${escapeHtml(question.id)}">掌握</button>
+                  </div>
+                  ${expanded ? `<div class="markdown-block answer-block">${compactMarkdown(question.answer)}</div>` : ""}
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      </section>
+    </section>
+    <section class="card-grid related-categories">
+      ${categories
         .map(
           (category) => `
             <article class="item-card">
@@ -554,6 +625,34 @@ document.addEventListener("click", (event) => {
   const runButton = event.target.closest("[data-run-tests]");
   if (runButton) {
     runProblemTests(runButton.dataset.runTests);
+  }
+  const categoryButton = event.target.closest("[data-interview-category]");
+  if (categoryButton) {
+    state.selectedInterviewCategory = categoryButton.dataset.interviewCategory;
+    state.expandedInterview = null;
+    render();
+  }
+  const answerButton = event.target.closest("[data-toggle-answer]");
+  if (answerButton) {
+    const id = answerButton.dataset.toggleAnswer;
+    state.expandedInterview = state.expandedInterview === id ? null : id;
+    render();
+  }
+  const favoriteButton = event.target.closest("[data-toggle-favorite]");
+  if (favoriteButton) {
+    const id = favoriteButton.dataset.toggleFavorite;
+    saveLocalState({ favorites: toggleId(state.localState?.favorites || [], id) }).catch((error) => {
+      state.error = error;
+      render();
+    });
+  }
+  const masteredButton = event.target.closest("[data-toggle-mastered]");
+  if (masteredButton) {
+    const id = masteredButton.dataset.toggleMastered;
+    saveLocalState({ mastered: toggleId(state.localState?.mastered || [], id) }).catch((error) => {
+      state.error = error;
+      render();
+    });
   }
 });
 
