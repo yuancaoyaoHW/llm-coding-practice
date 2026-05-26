@@ -1,32 +1,55 @@
-# LLMForge 本地题库测试台
+# LLMForge 本地复刻
 
-本仓库保存了 LLMForge 手撕代码题目清单、题目详情、参考代码和一个本地前后端测试台。
+本仓库是 LLMForge 公开站点的本地复刻版，覆盖题库、面试、学习路径、论文、讨论、登录和注册页面。题目详情页保留本地增强能力：查看公开测试、载入参考代码并调用本地 runner。
 
-## 生成题库资源
+## 生成资源
 
 ```bash
 python3 scripts/fetch_llmforge_assets.py
 ```
 
-会生成：
+会生成或刷新：
 
-- `data/problems.json`
-- `solutions/*.py`
+- `data/problems.json`：95 道题
+- `solutions/*.py`：95 个参考解
+- `data/interview.json`：面试分类和问题
+- `data/learning_paths.json`：学习路径和步骤
+- `data/papers.json`：论文列表
+- `data/posts.json`：讨论帖
+- `data/post_config.json`：讨论配置
+
+脚本直接请求公开接口；如果上游失败，会暴露真实错误，不写静默兜底数据。
 
 ## 启动服务
-
-```bash
-python3 app/server.py
-```
-
-默认打开 `http://127.0.0.1:8000`。如果端口被占用，可以指定端口：
 
 ```bash
 python3 app/server.py 8001
 ```
 
-## 说明
+打开 `http://127.0.0.1:8001/problems`。可访问：
 
-- 后端只使用 Python 标准库。
-- 测试运行会执行当前编辑器里的代码，并使用公开测试样例做比对。
-- 大多数题目依赖 `torch`，当前环境如果没有安装 `torch`，运行结果会直接显示缺依赖报错。
+- `/problems`
+- `/problems/:slug`
+- `/interview`
+- `/learning`
+- `/papers`
+- `/discuss`
+- `/login`
+- `/register`
+
+后端只使用 Python 标准库。SPA 路由刷新会回退到 `web/index.html`。
+
+## 本地模拟状态
+
+登录、注册、收藏、掌握、点赞、书签、新帖和学习进度都是本地模拟状态，经 `/api/state` 写入 `data/local_state.json`。该文件是运行态产物，不需要提交；它不连接真实 LLMForge 账号，也不会保存密码。
+
+## 验证
+
+```bash
+python3 -m unittest discover -s tests
+python3 -m py_compile app/server.py app/judge.py scripts/fetch_llmforge_assets.py tests/test_fetch_llmforge_assets.py tests/test_server_api.py
+node --check web/app.js
+python3 scripts/fetch_llmforge_assets.py
+```
+
+如果当前环境缺少 `torch`，题目运行结果会直接显示 `ModuleNotFoundError` 或缺依赖错误，这是预期行为，不会伪造通过结果。
