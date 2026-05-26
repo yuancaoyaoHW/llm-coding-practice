@@ -65,6 +65,8 @@ const state = {
   localState: null,
   selectedInterviewCategory: null,
   expandedInterview: null,
+  selectedLearningPath: null,
+  expandedLearningStep: null,
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -111,6 +113,7 @@ async function loadData() {
     state.localState = localState;
     state.selectedInterviewCategory =
       state.selectedInterviewCategory || interview.categories[0]?.slug || null;
+    state.selectedLearningPath = state.selectedLearningPath || learning.learningPaths[0]?.id || null;
     state.error = null;
   } catch (error) {
     state.error = error;
@@ -489,10 +492,66 @@ function renderInterview() {
 }
 
 function renderLearning() {
+  const paths = state.data.learning.learningPaths;
+  const active = paths.find((item) => item.id === state.selectedLearningPath) || paths[0];
+  const progress = state.localState?.learningProgress || {};
+  const done = progress[active?.id] || [];
+  const total = active?.steps?.length || 0;
+  const percent = total ? Math.round((done.length / total) * 100) : 0;
   return `
     ${pageHero("/learning")}
-    <section class="list-panel">
-      ${state.data.learning.learningPaths
+    <section class="learning-layout">
+      <aside class="learning-rail">
+        ${paths
+          .map((path) => {
+            const completed = (progress[path.id] || []).length;
+            const count = path.steps?.length || 0;
+            return `
+              <button type="button" class="${active && active.id === path.id ? "active" : ""}" data-learning-path="${escapeHtml(path.id)}">
+                <strong>${escapeHtml(path.title)}</strong>
+                <span>${completed}/${count} steps</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </aside>
+      <section class="learning-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Progress ${percent}%</p>
+            <h2>${escapeHtml(active?.title || "学习路径")}</h2>
+            <p>${compactMarkdown(active?.description || "").slice(0, 520)}</p>
+          </div>
+          <span class="badge">${done.length}/${total}</span>
+        </div>
+        <div class="progress-track"><span style="width:${percent}%"></span></div>
+        <div class="step-list">
+          ${(active?.steps || [])
+            .map((step, index) => {
+              const completed = done.includes(step.id);
+              const expanded = state.expandedLearningStep === step.id;
+              return `
+                <article class="step-item">
+                  <div class="step-header">
+                    <button type="button" data-toggle-step="${escapeHtml(step.id)}">
+                      <span>${String(index + 1).padStart(2, "0")}</span>
+                      <strong>${escapeHtml(step.title)}</strong>
+                    </button>
+                    <label>
+                      <input type="checkbox" data-toggle-progress="${escapeHtml(step.id)}" ${completed ? "checked" : ""} />
+                      完成
+                    </label>
+                  </div>
+                  ${expanded ? `<div class="markdown-block answer-block">${compactMarkdown(step.content)}</div>` : ""}
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      </section>
+    </section>
+    <section class="list-panel related-categories">
+      ${paths
         .map(
           (path) => `
             <article class="list-row">
@@ -654,6 +713,18 @@ document.addEventListener("click", (event) => {
       render();
     });
   }
+  const learningButton = event.target.closest("[data-learning-path]");
+  if (learningButton) {
+    state.selectedLearningPath = learningButton.dataset.learningPath;
+    state.expandedLearningStep = null;
+    render();
+  }
+  const stepButton = event.target.closest("[data-toggle-step]");
+  if (stepButton) {
+    const id = stepButton.dataset.toggleStep;
+    state.expandedLearningStep = state.expandedLearningStep === id ? null : id;
+    render();
+  }
 });
 
 document.addEventListener("input", (event) => {
@@ -671,6 +742,19 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-toggle-progress]")) {
+    const pathId = state.selectedLearningPath;
+    const progress = state.localState?.learningProgress || {};
+    const current = progress[pathId] || [];
+    const stepId = event.target.dataset.toggleProgress;
+    const next = event.target.checked
+      ? Array.from(new Set([...current, stepId]))
+      : current.filter((id) => id !== stepId);
+    saveLocalState({ learningProgress: { ...progress, [pathId]: next } }).catch((error) => {
+      state.error = error;
+      render();
+    });
+  }
   if (event.target.matches("[data-code-editor]")) {
     state.editorCode[event.target.dataset.codeEditor] = event.target.value;
   }
