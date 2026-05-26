@@ -245,14 +245,14 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
       {['problem', 'editor', 'results'].map((tab) => <button type="button" key={tab} className={activeWorkspaceTab === tab ? 'active' : ''} onClick={() => setActiveWorkspaceTab(tab)}>{tab}</button>)}
     </div>
     <section className="problem-workspace" data-active-workspace={activeWorkspaceTab}>
-      <article className="detail-copy workspace-pane-problem">
+      <article className="detail-copy workspace-pane-problem" data-workspace-pane="problem">
         <div className="detail-tabs" role="tablist">
           {detailTabs.map(([id, label]) => <button type="button" key={id} className={activeDetailTab === id ? 'active' : ''} data-detail-tab={id} onClick={() => setActiveDetailTab(id)}>{label}</button>)}
         </div>
         <h2>{selectedTab[1]}</h2>
         <pre className="markdown-block">{selectedTab[2]}</pre>
       </article>
-      <section className="editor-pane workspace-pane-editor">
+      <section className="editor-pane workspace-pane-editor" data-workspace-pane="editor">
         <div className="runner-toolbar">
           <h2><Code2 size={18} /> Python</h2>
           <div>
@@ -263,7 +263,7 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
         </div>
         <Editor height="62vh" language="python" value={code} onChange={(value) => updateCode(value || '')} options={{ minimap: { enabled: false }, fontSize: 14 }} />
       </section>
-      <aside className="result-pane workspace-pane-results">
+      <aside className="result-pane workspace-pane-results" data-workspace-pane="results">
         <h2>公开测试</h2>
         <div className="case-tabs" role="tablist">
           {detail.testCases.map((test, index) => <button type="button" key={test.name || index} className={index === activeCase ? 'active' : ''} data-public-case-tab={slug} onClick={() => setActiveCase(index)}>{test.name || `Case ${index + 1}`}</button>)}

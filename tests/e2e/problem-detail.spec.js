@@ -41,3 +41,28 @@ async function waitForServer(url) {
   }
   throw new Error(`server did not start: ${url}`);
 }
+
+
+test('mobile workspace tabs show one pane at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/problems/vit-patch', { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+  const problemPane = page.locator('[data-workspace-pane="problem"]');
+  const editorPane = page.locator('[data-workspace-pane="editor"]');
+  const resultsPane = page.locator('[data-workspace-pane="results"]');
+
+  await expect(page.locator('[data-mobile-workspace-tab]')).toBeVisible();
+  await expect(problemPane).toBeVisible();
+  await expect(editorPane).toBeHidden();
+  await expect(resultsPane).toBeHidden();
+
+  await page.getByRole('button', { name: 'editor' }).click();
+  await expect(problemPane).toBeHidden();
+  await expect(editorPane).toBeVisible();
+  await expect(resultsPane).toBeHidden();
+
+  await page.getByRole('button', { name: 'results' }).click();
+  await expect(problemPane).toBeHidden();
+  await expect(editorPane).toBeHidden();
+  await expect(resultsPane).toBeVisible();
+});
