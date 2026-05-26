@@ -249,6 +249,11 @@ h1 {
   font-size: 14px;
 }
 
+.compact-toolbar {
+  grid-template-columns: 220px 1fr;
+  align-items: center;
+}
+
 .item-card,
 .list-row,
 .notice,
@@ -299,6 +304,11 @@ h1 {
   margin: 0;
   color: var(--muted);
   line-height: 1.6;
+}
+
+.paper-meta {
+  margin-top: 8px;
+  font-size: 13px;
 }
 
 .badge {
@@ -597,6 +607,84 @@ h1 {
   gap: 8px;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.new-post-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.new-post-panel h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.new-post-panel form {
+  display: grid;
+  gap: 10px;
+}
+
+.new-post-panel input,
+.new-post-panel textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.new-post-panel textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.new-post-panel button {
+  justify-self: start;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--surface);
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.discuss-grid .item-card {
+  min-height: 260px;
+}
+
+.post-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.post-images img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+}
+
+.metric-row button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  cursor: pointer;
+}
+
+.metric-row button.active {
+  color: var(--accent);
+  font-weight: 800;
 }
 
 .list-row {

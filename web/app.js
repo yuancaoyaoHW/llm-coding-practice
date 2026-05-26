@@ -67,6 +67,7 @@ const state = {
   expandedInterview: null,
   selectedLearningPath: null,
   expandedLearningStep: null,
+  paperCategory: "全部分类",
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -240,6 +241,23 @@ function starterCode(problem) {
 
 function compactMarkdown(value) {
   return escapeHtml(value || "").replace(/\n{3,}/g, "\n\n");
+}
+
+function plainText(value) {
+  return String(value || "")
+    .replace(/&gt;/g, ">")
+    .replace(/!\[[^\]]*]\([^)]+\)/g, "")
+    .replace(/[#*_`>|$]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function postImages(post) {
+  const fromField = Array.isArray(post.images) ? post.images : [];
+  const fromMarkdown = Array.from(String(post.content || "").matchAll(/!\[[^\]]*]\(([^)]+)\)/g)).map(
+    (match) => match[1],
+  );
+  return [...fromField, ...fromMarkdown].filter(Boolean).slice(0, 3);
 }
 
 function filteredProblems() {
@@ -569,17 +587,35 @@ function renderLearning() {
 }
 
 function renderPapers() {
+  const categories = [
+    "全部分类",
+    ...Array.from(new Set(state.data.papers.papers.map((paper) => paper.primaryCategory))).sort(),
+  ];
+  const papers = state.data.papers.papers.filter(
+    (paper) => state.paperCategory === "全部分类" || paper.primaryCategory === state.paperCategory,
+  );
   return `
     ${pageHero("/papers")}
+    <section class="toolbar-band compact-toolbar">
+      <select data-paper-category aria-label="论文分类">
+        ${categories
+          .map(
+            (category) =>
+              `<option value="${escapeHtml(category)}" ${state.paperCategory === category ? "selected" : ""}>${escapeHtml(category)}</option>`,
+          )
+          .join("")}
+      </select>
+      <p class="result-summary">${papers.length} / ${state.data.papers.count} papers</p>
+    </section>
     <section class="list-panel">
-      ${state.data.papers.papers
-        .slice(0, 12)
+      ${papers
         .map(
           (paper) => `
             <article class="list-row">
               <div>
                 <h2>${escapeHtml(paper.titleZh || paper.title)}</h2>
                 <p>${escapeHtml(paper.tldr || paper.abstractPreview || "").slice(0, 180)}</p>
+                <p class="paper-meta">${escapeHtml((paper.authors || []).slice(0, 4).join(", "))} · ${escapeHtml((paper.publishedAt || "").slice(0, 10))}</p>
               </div>
               <span class="badge">${escapeHtml(paper.primaryCategory || "paper")}</span>
             </article>
@@ -591,22 +627,49 @@ function renderPapers() {
 }
 
 function renderDiscuss() {
+  const localPosts = state.localState?.posts || [];
+  const likes = state.localState?.likes || [];
+  const bookmarks = state.localState?.bookmarks || [];
+  const posts = [...localPosts, ...state.data.posts.posts];
   return `
     ${pageHero("/discuss")}
-    <section class="card-grid">
-      ${state.data.posts.posts
+    <section class="new-post-panel">
+      <h2>本地新帖模拟</h2>
+      <form data-new-post-form>
+        <input name="title" placeholder="标题" required />
+        <textarea name="content" placeholder="内容只保存在本地模拟状态中" required></textarea>
+        <button type="submit">发布到本地</button>
+      </form>
+    </section>
+    <section class="card-grid discuss-grid">
+      ${posts
         .map(
           (post) => `
             <article class="item-card discussion">
-              <div class="card-topline"><span>${escapeHtml(post.author?.name || "LLMForge")}</span><span>${escapeHtml(post.createdAt || "")}</span></div>
+              <div class="card-topline"><span>${escapeHtml(post.author?.name || post.authorName || "Local User")}</span><span>${escapeHtml((post.createdAt || "").slice(0, 10))}</span></div>
               <h2>${escapeHtml(post.title)}</h2>
-              <p>${escapeHtml(post.content).replace(/&gt;|[#*_`]/g, "").slice(0, 220)}</p>
-              <div class="metric-row"><span>♥ ${post.likeCount || 0}</span><span>💬 ${post.commentCount || 0}</span><span>★ ${post.bookmarkCount || 0}</span></div>
+              <p>${escapeHtml(plainText(post.content)).slice(0, 220)}</p>
+              ${renderPostImages(post)}
+              <div class="metric-row">
+                <button type="button" class="${likes.includes(post.id) ? "active" : ""}" data-toggle-like="${escapeHtml(post.id)}">♥ ${(post.likeCount || 0) + (likes.includes(post.id) ? 1 : 0)}</button>
+                <span>💬 ${post.commentCount || post._count?.comments || 0}</span>
+                <button type="button" class="${bookmarks.includes(post.id) ? "active" : ""}" data-toggle-bookmark="${escapeHtml(post.id)}">★ ${(post.bookmarkCount || 0) + (bookmarks.includes(post.id) ? 1 : 0)}</button>
+              </div>
             </article>
           `,
         )
         .join("")}
     </section>
+  `;
+}
+
+function renderPostImages(post) {
+  const images = postImages(post);
+  if (!images.length) return "";
+  return `
+    <div class="post-images">
+      ${images.map((src) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(post.title)}" loading="lazy" />`).join("")}
+    </div>
   `;
 }
 
@@ -725,6 +788,45 @@ document.addEventListener("click", (event) => {
     state.expandedLearningStep = state.expandedLearningStep === id ? null : id;
     render();
   }
+  const likeButton = event.target.closest("[data-toggle-like]");
+  if (likeButton) {
+    const id = likeButton.dataset.toggleLike;
+    saveLocalState({ likes: toggleId(state.localState?.likes || [], id) }).catch((error) => {
+      state.error = error;
+      render();
+    });
+  }
+  const bookmarkButton = event.target.closest("[data-toggle-bookmark]");
+  if (bookmarkButton) {
+    const id = bookmarkButton.dataset.toggleBookmark;
+    saveLocalState({ bookmarks: toggleId(state.localState?.bookmarks || [], id) }).catch((error) => {
+      state.error = error;
+      render();
+    });
+  }
+});
+
+document.addEventListener("submit", (event) => {
+  if (!event.target.matches("[data-new-post-form]")) return;
+  event.preventDefault();
+  const form = event.target;
+  const post = {
+    id: `local-${Date.now()}`,
+    title: form.elements.namedItem("title").value,
+    content: form.elements.namedItem("content").value,
+    authorName: "Local User",
+    createdAt: new Date().toISOString(),
+    likeCount: 0,
+    commentCount: 0,
+    bookmarkCount: 0,
+    images: [],
+  };
+  saveLocalState({ posts: [post, ...(state.localState?.posts || [])] })
+    .then(() => form.reset())
+    .catch((error) => {
+      state.error = error;
+      render();
+    });
 });
 
 document.addEventListener("input", (event) => {
@@ -742,6 +844,10 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-paper-category]")) {
+    state.paperCategory = event.target.value;
+    render();
+  }
   if (event.target.matches("[data-toggle-progress]")) {
     const pathId = state.selectedLearningPath;
     const progress = state.localState?.learningProgress || {};
