@@ -1,6 +1,6 @@
 # LLMForge 本地复刻
 
-本仓库是 LLMForge 公开站点的本地复刻版，覆盖题库、面试、学习路径、论文、讨论、登录和注册页面。题目详情页保留本地增强能力：查看公开测试、载入参考代码并调用本地 runner。
+本仓库是 LLMForge 公开站点的本地复刻版，覆盖题库、面试、学习路径、论文、讨论、登录和注册页面。题目详情页保留本地增强能力：查看公开测试、使用 Monaco 编辑器、载入参考代码并调用本地 runner。
 
 ## 生成资源
 
@@ -19,6 +19,23 @@ python3 scripts/fetch_llmforge_assets.py
 - `data/post_config.json`：讨论配置
 
 脚本直接请求公开接口；如果上游失败，会暴露真实错误，不写静默兜底数据。
+
+
+## 前端构建
+
+React/Vite 源码在 `src/`，入口是根目录 `index.html`。Vite 构建产物提交在 `web/`，所以拉取仓库后可以直接用 Python 服务访问已构建页面，不需要默认启动 Vite dev server。
+
+首次安装或依赖变化时运行：
+
+```bash
+npm install
+```
+
+修改 `src/` 后刷新提交产物：
+
+```bash
+npm run build
+```
 
 ## 启动服务
 
@@ -47,8 +64,9 @@ python3 app/server.py 8001
 
 ```bash
 python3 -m unittest discover -s tests
-python3 -m py_compile app/server.py app/judge.py scripts/fetch_llmforge_assets.py tests/test_fetch_llmforge_assets.py tests/test_server_api.py
-node --check web/app.js
+python3 -m py_compile app/server.py app/judge.py scripts/fetch_llmforge_assets.py
+npm run build
+npm test
 python3 scripts/fetch_llmforge_assets.py
 ```
 

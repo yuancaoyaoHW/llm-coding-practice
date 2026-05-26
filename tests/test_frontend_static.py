@@ -13,6 +13,7 @@ VITE_CONFIG = ROOT / "vite.config.js"
 SRC_MAIN = ROOT / "src" / "main.jsx"
 SRC_PAGES = ROOT / "src" / "pages.jsx"
 PROBLEMS_JSON = ROOT / "data" / "problems.json"
+README = ROOT / "README.md"
 
 
 class FrontendStaticTest(unittest.TestCase):
@@ -89,6 +90,21 @@ class FrontendStaticTest(unittest.TestCase):
             "/api/run",
         ):
             self.assertIn(marker, pages)
+
+    def test_readme_documents_react_vite_build_and_python_startup(self):
+        readme = README.read_text(encoding="utf-8")
+
+        for command in (
+            "npm install",
+            "npm run build",
+            "npm test",
+            "python3 app/server.py 8001",
+            "python3 -m unittest discover -s tests",
+            "python3 -m py_compile app/server.py app/judge.py scripts/fetch_llmforge_assets.py",
+        ):
+            self.assertIn(command, readme)
+        self.assertIn("Vite 构建产物提交在 `web/`", readme)
+        self.assertNotIn("node --check web/app.js", readme)
 
     def test_theme_click_handler_uses_dedicated_toggle_attribute(self):
         self.assertIn("data-theme-toggle", self.app_js)
