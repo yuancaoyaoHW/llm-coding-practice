@@ -185,7 +185,7 @@ function shell(content) {
           .join("")}
       </nav>
       <div class="header-actions">
-        <button class="icon-button" type="button" data-theme title="切换主题" aria-label="切换主题">
+        <button class="icon-button" type="button" data-theme-toggle title="切换主题" aria-label="切换主题">
           ${state.theme === "dark" ? "☀" : "◐"}
         </button>
         ${
@@ -445,7 +445,8 @@ function renderRunResult(payload) {
 }
 
 async function runProblemTests(slug) {
-  const code = state.editorCode[slug] || "";
+  const detail = state.problemDetails[slug];
+  const code = state.editorCode[slug] ?? starterCode(detail);
   state.running.add(slug);
   state.runResults[slug] = { error: "运行中..." };
   render();
@@ -758,7 +759,7 @@ document.addEventListener("click", (event) => {
     event.preventDefault();
     navigate(link.getAttribute("href"));
   }
-  if (event.target.closest("[data-theme]")) {
+  if (event.target.closest("[data-theme-toggle]")) {
     setTheme(state.theme === "dark" ? "light" : "dark");
   }
   if (event.target.closest("[data-reset-problems]")) {
