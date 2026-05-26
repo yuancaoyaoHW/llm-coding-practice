@@ -18,7 +18,10 @@ class ServerApiTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             data_dir = root / "data"
+            web_dir = root / "web"
             data_dir.mkdir()
+            web_dir.mkdir()
+            (web_dir / "index.html").write_text("<!doctype html><div id=\"app\"></div>", encoding="utf-8")
             (data_dir / "problems.json").write_text(
                 json.dumps({"count": 0, "problems": []}), encoding="utf-8"
             )
@@ -42,7 +45,7 @@ class ServerApiTest(unittest.TestCase):
             )
 
             with mock.patch.object(server, "ROOT", root), mock.patch.object(
-                server, "WEB_DIR", root / "web"
+                server, "WEB_DIR", web_dir
             ), mock.patch.object(
                 server, "DATA_FILE", data_dir / "problems.json"
             ), mock.patch.object(
@@ -75,6 +78,14 @@ class ServerApiTest(unittest.TestCase):
                     )
                     self.assertEqual(status, 404)
                     self.assertEqual(payload["error"], "problem not found")
+
+                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                    conn.request("GET", "/problems")
+                    response = conn.getresponse()
+                    html = response.read().decode("utf-8")
+                    conn.close()
+                    self.assertEqual(response.status, 200)
+                    self.assertIn('id="app"', html)
                 finally:
                     httpd.shutdown()
                     thread.join(timeout=2)

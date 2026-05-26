@@ -107,7 +107,12 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         file_path = WEB_DIR / ("index.html" if path == "/" else path.lstrip("/"))
-        if not file_path.resolve().is_relative_to(WEB_DIR.resolve()) or not file_path.exists():
+        if not file_path.resolve().is_relative_to(WEB_DIR.resolve()):
+            self.send_json(404, {"error": "not found"})
+            return
+        if not file_path.exists() and "." not in pathlib.Path(path).name:
+            file_path = WEB_DIR / "index.html"
+        if not file_path.exists():
             self.send_json(404, {"error": "not found"})
             return
         body = file_path.read_bytes()
