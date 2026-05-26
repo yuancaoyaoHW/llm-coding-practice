@@ -129,6 +129,15 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn('data-active-workspace="editor"', styles)
         self.assertIn('grid-template-columns', styles)
 
+    def test_react_pages_render_markdown_and_katex_in_react_path(self):
+        pages = SRC_PAGES.read_text(encoding="utf-8")
+
+        self.assertIn("MarkdownIt", pages)
+        self.assertIn("renderMathInElement", pages)
+        self.assertIn("MarkdownBlock", pages)
+        self.assertIn("dangerouslySetInnerHTML", pages)
+        self.assertNotIn("window.markdownit", pages)
+
     def test_problem_data_still_supplies_public_cases_for_react_workspace(self):
         weight_init = next(item for item in self.problems["problems"] if item["slug"] == "weight-init")
         self.assertEqual("torch.empty(256, 512)", weight_init["testCases"][0]["input"])

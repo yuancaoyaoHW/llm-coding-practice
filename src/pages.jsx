@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, CheckCircle2, Code2, Heart, LogIn, Play, RotateCcw, Search, Star } from 'lucide-react';
 import { Editor } from '@monaco-editor/react';
+import MarkdownIt from 'markdown-it';
+import renderMathInElement from 'katex/contrib/auto-render';
 import { requestJson } from './api.js';
 
 export const navItems = [
@@ -10,6 +12,8 @@ export const navItems = [
   { href: '/papers', label: '论文' },
   { href: '/discuss', label: '讨论' },
 ];
+
+const markdown = new MarkdownIt({ html: false, linkify: true });
 
 const pageMeta = {
   '/problems': ['Problems', '手撕代码', '掌握大模型核心算法，从基础到进阶'],
@@ -91,7 +95,7 @@ export function InterviewPage({ data, localState, onLocalStateChange, path }) {
     <aside className="rail">{categories.map((category) => <button type="button" key={category.slug} data-interview-category={category.slug} onClick={() => setActiveSlug(category.slug)}>{category.name}</button>)}</aside>
     <div className="list-panel">{(active?.questions || []).map((question) => <article className="list-row" key={question.id}>
       <button type="button" data-toggle-answer={question.id} onClick={() => setExpanded(expanded === question.id ? null : question.id)}>{question.question}</button>
-      {expanded === question.id ? <p>{question.answer}</p> : null}
+      {expanded === question.id ? <MarkdownBlock value={question.answer} /> : null}
       <button type="button" onClick={() => onLocalStateChange({ favorites: toggleId(localState.favorites, question.id) })}>收藏</button>
       <button type="button" onClick={() => onLocalStateChange({ mastered: toggleId(localState.mastered, question.id) })}>掌握</button>
     </article>)}</div>
@@ -113,7 +117,7 @@ export function LearningPage({ data, localState, onLocalStateChange, path }) {
         const next = event.target.checked ? Array.from(new Set([...done, step.id])) : done.filter((id) => id !== step.id);
         onLocalStateChange({ learningProgress: { ...progress, [active.id]: next } });
       }} />完成</label>
-      {expanded === step.id ? <p>{step.content}</p> : null}
+      {expanded === step.id ? <MarkdownBlock value={step.content} /> : null}
     </article>)}</div>
   </section></>;
 }
@@ -250,7 +254,7 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
           {detailTabs.map(([id, label]) => <button type="button" key={id} className={activeDetailTab === id ? 'active' : ''} data-detail-tab={id} onClick={() => setActiveDetailTab(id)}>{label}</button>)}
         </div>
         <h2>{selectedTab[1]}</h2>
-        <pre className="markdown-block">{selectedTab[2]}</pre>
+        <MarkdownBlock value={selectedTab[2]} />
       </article>
       <section className="editor-pane workspace-pane-editor" data-workspace-pane="editor">
         <div className="runner-toolbar">
@@ -279,6 +283,25 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
       </aside>
     </section>
   </>;
+}
+
+
+function MarkdownBlock({ value }) {
+  const ref = useRef(null);
+  const html = useMemo(() => markdown.render(String(value || '')), [value]);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    renderMathInElement(ref.current, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+    });
+  }, [html]);
+
+  return <div ref={ref} className="markdown-block" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function RunResult({ payload }) {
