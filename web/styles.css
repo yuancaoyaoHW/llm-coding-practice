@@ -395,6 +395,139 @@ h1 {
   padding: 24px;
 }
 
+.problem-detail-hero {
+  padding: 18px 0 24px;
+}
+
+.problem-detail-hero a {
+  display: inline-flex;
+  margin-bottom: 18px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.problem-detail-hero h1 {
+  max-width: 860px;
+}
+
+.problem-detail-hero p:not(.eyebrow) {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+.detail-layout,
+.detail-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(420px, 1.05fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.detail-copy,
+.runner-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.detail-copy {
+  padding: 20px;
+}
+
+.detail-copy h2,
+.runner-panel h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.detail-copy h2:not(:first-child),
+.runner-panel h2:not(:first-child) {
+  margin-top: 22px;
+}
+
+.markdown-block {
+  white-space: pre-wrap;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.test-list {
+  display: grid;
+  gap: 10px;
+}
+
+.test-case {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.test-case p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.test-case pre,
+.run-output {
+  overflow: auto;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  background: #101412;
+  color: #edf4f0;
+  padding: 12px;
+}
+
+.runner-panel {
+  position: sticky;
+  top: 84px;
+  padding: 16px;
+}
+
+.runner-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.runner-toolbar div {
+  display: flex;
+  gap: 8px;
+}
+
+.runner-toolbar button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.runner-toolbar button:last-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+[data-code-editor] {
+  width: 100%;
+  min-height: 420px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .notice pre {
   overflow: auto;
   white-space: pre-wrap;
@@ -444,5 +577,19 @@ h1 {
 
   .list-row {
     grid-template-columns: 1fr;
+  }
+
+  .detail-layout,
+  .detail-loading {
+    grid-template-columns: 1fr;
+  }
+
+  .runner-panel {
+    position: static;
+  }
+
+  .runner-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

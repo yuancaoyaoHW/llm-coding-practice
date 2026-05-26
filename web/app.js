@@ -56,6 +56,12 @@ const state = {
     difficulty: "全部难度",
     category: "全部分类",
   },
+  problemDetails: {},
+  detailErrors: {},
+  loadingDetails: new Set(),
+  editorCode: {},
+  runResults: {},
+  running: new Set(),
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -103,6 +109,23 @@ async function loadData() {
     state.error = error;
   } finally {
     state.loading = false;
+    render();
+  }
+}
+
+async function loadProblemDetail(slug) {
+  if (state.problemDetails[slug] || state.loadingDetails.has(slug)) return;
+  state.loadingDetails.add(slug);
+  render();
+  try {
+    const detail = await fetchJson(`/api/problems/${slug}`);
+    state.problemDetails[slug] = detail;
+    state.editorCode[slug] = state.editorCode[slug] || starterCode(detail);
+    delete state.detailErrors[slug];
+  } catch (error) {
+    state.detailErrors[slug] = error;
+  } finally {
+    state.loadingDetails.delete(slug);
     render();
   }
 }
@@ -179,6 +202,21 @@ function problemDifficultyLabel(value) {
   return { EASY: "简单", MEDIUM: "中等", HARD: "困难" }[value] || value;
 }
 
+function starterCode(problem) {
+  if (!problem) return "";
+  if (typeof problem.starterCode !== "string") return "";
+  try {
+    const parsed = JSON.parse(problem.starterCode);
+    return parsed.python || Object.values(parsed)[0] || "";
+  } catch (error) {
+    return problem.starterCode;
+  }
+}
+
+function compactMarkdown(value) {
+  return escapeHtml(value || "").replace(/\n{3,}/g, "\n\n");
+}
+
 function filteredProblems() {
   const filters = state.problemFilters;
   return state.data.problems.problems.filter((item) => {
@@ -250,23 +288,114 @@ function renderProblems() {
   `;
 }
 
-function renderProblemLanding(path) {
+function renderProblemDetail(path) {
   const slug = path.split("/").filter(Boolean)[1];
-  const problem = state.data.problems.problems.find((item) => item.slug === slug);
-  if (!problem) {
+  const summary = state.data.problems.problems.find((item) => item.slug === slug);
+  const detail = state.problemDetails[slug];
+  const error = state.detailErrors[slug];
+  if (!summary) {
     return `
       ${pageHero("/problems")}
       <section class="notice"><h1>题目不存在</h1><p>${escapeHtml(slug)}</p></section>
     `;
   }
+  if (error) {
+    return `
+      ${pageHero("/problems")}
+      <section class="notice"><h1>题目加载失败</h1><pre>${escapeHtml(error.stack || error.message)}</pre></section>
+    `;
+  }
+  if (!detail) {
+    loadProblemDetail(slug);
+    return `
+      ${pageHero("/problems")}
+      <section class="detail-loading"><article class="item-card skeleton"></article><article class="item-card skeleton"></article></section>
+    `;
+  }
+  const code = state.editorCode[slug] ?? starterCode(detail);
+  const result = state.runResults[slug];
   return `
-    ${pageHero("/problems")}
-    <section class="notice">
-      <p class="eyebrow">${escapeHtml(problem.category)} · ${escapeHtml(problemDifficultyLabel(problem.difficulty))}</p>
-      <h1>${escapeHtml(problem.title)}</h1>
-      <p>${escapeHtml(problem.slug)} 已进入详情路由，完整本地 runner 会在下一步实现。</p>
+    <section class="problem-detail-hero">
+      <a href="/problems" data-link>← 返回题库</a>
+      <p class="eyebrow">${escapeHtml(detail.category)} · ${escapeHtml(problemDifficultyLabel(detail.difficulty))}</p>
+      <h1>${escapeHtml(detail.title)}</h1>
+      <p>${escapeHtml(detail.slug)} · ${detail.testCases.length} public cases</p>
+    </section>
+    <section class="detail-layout">
+      <article class="detail-copy">
+        <h2>题目描述</h2>
+        <div class="markdown-block">${compactMarkdown(detail.description)}</div>
+        <h2>知识解析</h2>
+        <div class="markdown-block">${compactMarkdown(detail.explanation)}</div>
+        <h2>公开测试</h2>
+        <div class="test-list">
+          ${detail.testCases
+            .map(
+              (test) => `
+                <section class="test-case">
+                  <strong>${escapeHtml(test.name)}</strong>
+                  <p>${escapeHtml(test.desc || "公开样例")}</p>
+                  <pre>input:\n${escapeHtml(test.input)}\n\nexpected:\n${escapeHtml(test.expectedOutput)}</pre>
+                </section>
+              `,
+            )
+            .join("")}
+        </div>
+      </article>
+      <article class="runner-panel">
+        <div class="runner-toolbar">
+          <h2>本地运行</h2>
+          <div>
+            <button type="button" data-load-solution="${escapeHtml(slug)}">载入参考代码</button>
+            <button type="button" data-run-tests="${escapeHtml(slug)}">${state.running.has(slug) ? "运行中..." : "运行测试"}</button>
+          </div>
+        </div>
+        <textarea data-code-editor="${escapeHtml(slug)}" spellcheck="false">${escapeHtml(code)}</textarea>
+        <h2>运行结果</h2>
+        <pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>
+      </article>
     </section>
   `;
+}
+
+function renderRunResult(payload) {
+  if (!payload) return "尚未运行。";
+  if (payload.error) return payload.error;
+  const lines = [];
+  if (payload.entrypoint) lines.push(`entrypoint: ${payload.entrypoint}`);
+  if (payload.stdout) lines.push(`stdout:\n${payload.stdout}`);
+  if (payload.stderr) lines.push(`stderr:\n${payload.stderr}`);
+  for (const item of payload.results || []) {
+    lines.push(`${item.ok ? "PASS" : "FAIL"} ${item.name}`);
+    if (item.error) {
+      lines.push(item.error);
+    } else {
+      lines.push(`actual: ${item.actual}`);
+      lines.push(`expected: ${item.expected}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+async function runProblemTests(slug) {
+  const code = state.editorCode[slug] || "";
+  state.running.add(slug);
+  state.runResults[slug] = { error: "运行中..." };
+  render();
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, code }),
+    });
+    const payload = await response.json();
+    state.runResults[slug] = response.ok ? payload : { error: JSON.stringify(payload, null, 2) };
+  } catch (error) {
+    state.runResults[slug] = { error: error.stack || error.message };
+  } finally {
+    state.running.delete(slug);
+    render();
+  }
 }
 
 function renderInterview() {
@@ -390,7 +519,7 @@ function renderRoute() {
   if (state.loading) return loadingView();
   if (state.error) return errorView();
   if (path === "/problems") return renderProblems();
-  if (path.startsWith("/problems/")) return renderProblemLanding(path);
+  if (path.startsWith("/problems/")) return renderProblemDetail(path);
   if (path === "/interview") return renderInterview();
   if (path === "/learning") return renderLearning();
   if (path === "/papers") return renderPapers();
@@ -416,6 +545,16 @@ document.addEventListener("click", (event) => {
     state.problemFilters = { search: "", difficulty: "全部难度", category: "全部分类" };
     render();
   }
+  const loadSolution = event.target.closest("[data-load-solution]");
+  if (loadSolution) {
+    const slug = loadSolution.dataset.loadSolution;
+    state.editorCode[slug] = state.problemDetails[slug].solutionCode;
+    render();
+  }
+  const runButton = event.target.closest("[data-run-tests]");
+  if (runButton) {
+    runProblemTests(runButton.dataset.runTests);
+  }
 });
 
 document.addEventListener("input", (event) => {
@@ -426,6 +565,15 @@ document.addEventListener("input", (event) => {
     const input = document.querySelector("[data-filter='search']");
     input.focus();
     input.setSelectionRange(caret, caret);
+  }
+  if (event.target.matches("[data-code-editor]")) {
+    state.editorCode[event.target.dataset.codeEditor] = event.target.value;
+  }
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-code-editor]")) {
+    state.editorCode[event.target.dataset.codeEditor] = event.target.value;
   }
 });
 
