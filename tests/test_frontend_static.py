@@ -8,6 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "web" / "app.js"
 INDEX_HTML = ROOT / "web" / "index.html"
+PACKAGE_JSON = ROOT / "package.json"
+VITE_CONFIG = ROOT / "vite.config.js"
+SRC_MAIN = ROOT / "src" / "main.jsx"
 PROBLEMS_JSON = ROOT / "data" / "problems.json"
 
 
@@ -17,6 +20,31 @@ class FrontendStaticTest(unittest.TestCase):
         cls.app_js = APP_JS.read_text(encoding="utf-8")
         cls.index_html = INDEX_HTML.read_text(encoding="utf-8")
         cls.problems = json.loads(PROBLEMS_JSON.read_text(encoding="utf-8"))
+
+    def test_react_vite_scaffold_declares_frontend_dependencies(self):
+        self.assertTrue(PACKAGE_JSON.exists(), "package.json should define the React/Vite frontend")
+        package = json.loads(PACKAGE_JSON.read_text(encoding="utf-8"))
+        dependencies = package.get("dependencies", {})
+        dev_dependencies = package.get("devDependencies", {})
+
+        for name in ("@monaco-editor/react", "katex", "lucide-react", "markdown-it", "react", "react-dom"):
+            self.assertIn(name, dependencies)
+        for name in ("@vitejs/plugin-react", "vite"):
+            self.assertIn(name, dev_dependencies)
+        self.assertEqual("vite build", package.get("scripts", {}).get("build"))
+
+    def test_vite_build_targets_committed_web_assets(self):
+        self.assertTrue(VITE_CONFIG.exists(), "vite.config.js should build into web/")
+        self.assertTrue(SRC_MAIN.exists(), "src/main.jsx should be the React entry")
+        vite_config = VITE_CONFIG.read_text(encoding="utf-8")
+        src_main = SRC_MAIN.read_text(encoding="utf-8")
+
+        self.assertIn("outDir: 'web'", vite_config)
+        self.assertIn("emptyOutDir: false", vite_config)
+        self.assertIn("createRoot", src_main)
+        self.assertIn("from 'react-dom/client'", src_main)
+        self.assertRegex(self.index_html, r'<script type="module" crossorigin src="/assets/[^"]+\.js"></script>')
+        self.assertNotIn('src="/app.js"', self.index_html)
 
     def test_theme_click_handler_uses_dedicated_toggle_attribute(self):
         self.assertIn("data-theme-toggle", self.app_js)
