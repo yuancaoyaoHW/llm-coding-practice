@@ -166,6 +166,7 @@ function navigate(href) {
 function shell(content) {
   const path = routePath();
   const auth = path === "/login" || path === "/register";
+  const session = state.localState?.session;
   return `
     <header class="site-header">
       <a class="brand" href="/problems" data-link>
@@ -187,7 +188,11 @@ function shell(content) {
         <button class="icon-button" type="button" data-theme title="切换主题" aria-label="切换主题">
           ${state.theme === "dark" ? "☀" : "◐"}
         </button>
-        <a class="ghost-link ${auth ? "active" : ""}" href="/login" data-link>登录</a>
+        ${
+          session
+            ? `<span class="session-pill">${escapeHtml(session.name || session.email)}</span><button class="ghost-link" type="button" data-logout>退出</button>`
+            : `<a class="ghost-link ${auth ? "active" : ""}" href="/login" data-link>登录</a>`
+        }
       </div>
     </header>
     <main class="page-shell">${content}</main>
@@ -675,12 +680,15 @@ function renderPostImages(post) {
 
 function renderAuth(path) {
   const mode = path === "/register" ? "注册" : "登录";
+  const nameField =
+    path === "/register" ? `<label>昵称<input name="name" value="Local User" /></label>` : "";
   return `
     ${pageHero(path)}
     <section class="auth-layout">
-      <form class="auth-form">
-        <label>邮箱<input type="email" value="local@example.test" /></label>
-        <label>密码<input type="password" value="local-only" /></label>
+      <form class="auth-form" data-auth-form="${path === "/register" ? "register" : "login"}">
+        ${nameField}
+        <label>邮箱<input name="email" type="email" value="local@example.test" required /></label>
+        <label>密码<input name="password" type="password" value="local-only" required /></label>
         <button type="submit">${mode}</button>
         <p>本地模拟会话，只保存在这台机器的 JSON 状态文件里。</p>
       </form>
@@ -804,9 +812,38 @@ document.addEventListener("click", (event) => {
       render();
     });
   }
+  if (event.target.closest("[data-logout]")) {
+    saveLocalState({ session: null })
+      .then(() => navigate("/login"))
+      .catch((error) => {
+        state.error = error;
+        render();
+      });
+  }
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.matches("[data-auth-form]")) {
+    event.preventDefault();
+    const form = event.target;
+    const email = form.elements.namedItem("email").value.trim();
+    const name = form.elements.namedItem("name")?.value.trim() || email.split("@")[0] || "Local User";
+    saveLocalState({
+      session: {
+        email,
+        name,
+        simulated: true,
+        mode: form.dataset.authForm,
+        createdAt: new Date().toISOString(),
+      },
+    })
+      .then(() => navigate("/problems"))
+      .catch((error) => {
+        state.error = error;
+        render();
+      });
+    return;
+  }
   if (!event.target.matches("[data-new-post-form]")) return;
   event.preventDefault();
   const form = event.target;
