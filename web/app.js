@@ -256,8 +256,94 @@ function starterCode(problem) {
   }
 }
 
+function renderMarkdownInline(value) {
+  return escapeHtml(value)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
+function closeMarkdownList(lines, inList) {
+  if (inList) lines.push("</ul>");
+  return false;
+}
+
 function compactMarkdown(value) {
-  return escapeHtml(value || "").replace(/\n{3,}/g, "\n\n");
+  const source = String(value || "").replace(/\n{3,}/g, "\n\n");
+  const lines = source.split("\n");
+  const html = [];
+  let paragraph = [];
+  let inList = false;
+  let inCode = false;
+  let codeLanguage = "";
+  let codeLines = [];
+
+  function flushParagraph() {
+    if (!paragraph.length) return;
+    html.push(`<p>${renderMarkdownInline(paragraph.join(" "))}</p>`);
+    paragraph = [];
+  }
+
+  for (const rawLine of lines) {
+    const fence = rawLine.match(/^```\s*([\w-]*)\s*$/);
+    if (fence) {
+      if (inCode) {
+        const languageClass = codeLanguage ? ` class="language-${escapeHtml(codeLanguage)}"` : "";
+        html.push(`<pre><code${languageClass}>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+        inCode = false;
+        codeLanguage = "";
+        codeLines = [];
+      } else {
+        flushParagraph();
+        inList = closeMarkdownList(html, inList);
+        inCode = true;
+        codeLanguage = fence[1] || "";
+      }
+      continue;
+    }
+
+    if (inCode) {
+      codeLines.push(rawLine);
+      continue;
+    }
+
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      inList = closeMarkdownList(html, inList);
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      inList = closeMarkdownList(html, inList);
+      const level = Math.min(heading[1].length + 2, 6);
+      html.push(`<h${level}>${renderMarkdownInline(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    const listItem = line.match(/^-\s+(.+)$/);
+    if (listItem) {
+      flushParagraph();
+      if (!inList) {
+        html.push("<ul>");
+        inList = true;
+      }
+      html.push(`<li>${renderMarkdownInline(listItem[1])}</li>`);
+      continue;
+    }
+
+    inList = closeMarkdownList(html, inList);
+    paragraph.push(line);
+  }
+
+  if (inCode) {
+    const languageClass = codeLanguage ? ` class="language-${escapeHtml(codeLanguage)}"` : "";
+    html.push(`<pre><code${languageClass}>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+  }
+  flushParagraph();
+  closeMarkdownList(html, inList);
+  return html.join("");
 }
 
 function plainText(value) {
