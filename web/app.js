@@ -419,7 +419,7 @@ function renderProblemDetail(path) {
           </div>
           <textarea data-code-editor="${escapeHtml(slug)}" spellcheck="false">${escapeHtml(code)}</textarea>
           <h2>运行结果</h2>
-          <pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>
+          <div class="practice-output">${renderRunResult(result)}</div>
         </article>
         <article class="practice-tests">
           <h2>公开测试</h2>
@@ -466,23 +466,44 @@ function renderProblemDetail(path) {
 }
 
 function renderRunResult(payload) {
-  if (!payload) return "尚未运行。";
-  if (payload.error) return payload.error;
-  const lines = [];
-  if (payload.entrypoint) lines.push(`entrypoint: ${payload.entrypoint}`);
-  if (payload.stdout) lines.push(`stdout:\n${payload.stdout}`);
-  if (payload.stderr) lines.push(`stderr:\n${payload.stderr}`);
-  for (const item of payload.results || []) {
-    lines.push(`${item.ok ? "PASS" : "FAIL"} ${item.name}`);
-    if (item.error) {
-      lines.push(item.error);
-    } else {
-      lines.push(`actual: ${item.actual}`);
-      lines.push(`expected: ${item.expected}`);
-    }
-  }
-  return lines.join("\n");
+  if (!payload) return `<p class="run-empty">尚未运行。</p>`;
+  if (payload.error) return `<pre class="run-output" data-run-stderr>${escapeHtml(payload.error)}</pre>`;
+
+  const meta = payload.entrypoint
+    ? `<p class="run-entrypoint">entrypoint: <strong>${escapeHtml(payload.entrypoint)}</strong></p>`
+    : "";
+  const stdout = payload.stdout
+    ? `<section class="run-stream" data-run-stdout><strong>stdout</strong><pre>${escapeHtml(payload.stdout)}</pre></section>`
+    : "";
+  const stderr = payload.stderr
+    ? `<section class="run-stream" data-run-stderr><strong>stderr</strong><pre>${escapeHtml(payload.stderr)}</pre></section>`
+    : "";
+  const cases = (payload.results || [])
+    .map((item) => {
+      const status = item.ok ? "PASS" : "FAIL";
+      const body = item.error
+        ? `<pre data-run-traceback>${escapeHtml(item.error)}</pre>`
+        : `
+          <div class="run-comparison">
+            <div data-run-actual><span>actual</span><pre>${escapeHtml(item.actual)}</pre></div>
+            <div data-run-expected><span>expected</span><pre>${escapeHtml(item.expected)}</pre></div>
+          </div>
+        `;
+      return `
+        <section class="run-case-card ${item.ok ? "pass" : "fail"}">
+          <div class="run-case-heading">
+            <strong>${escapeHtml(item.name)}</strong>
+            <span data-run-case-status>${status}</span>
+          </div>
+          ${body}
+        </section>
+      `;
+    })
+    .join("");
+
+  return `${meta}${stdout}${stderr}${cases || `<p class="run-empty">没有返回测试结果。</p>`}`;
 }
+
 
 async function runProblemTests(slug) {
   const detail = state.problemDetails[slug];

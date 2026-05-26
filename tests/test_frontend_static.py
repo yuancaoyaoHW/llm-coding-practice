@@ -73,6 +73,17 @@ class FrontendStaticTest(unittest.TestCase):
         )
         self.assertIn('const publicCaseButton = event.target.closest("[data-public-case-tab]");', self.app_js)
 
+    def test_run_results_render_structured_case_feedback(self):
+        self.assertIn('class="practice-output"', self.app_js)
+        self.assertIn('class="run-case-card', self.app_js)
+        self.assertIn('data-run-case-status', self.app_js)
+        self.assertIn('data-run-actual', self.app_js)
+        self.assertIn('data-run-expected', self.app_js)
+        self.assertIn('data-run-stdout', self.app_js)
+        self.assertIn('data-run-stderr', self.app_js)
+        self.assertIn('data-run-traceback', self.app_js)
+        self.assertNotIn('<pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>', self.app_js)
+
     def test_uses_markdown_it_and_katex_for_markdown_rendering(self):
         self.assertIn("markdown-it", self.index_html)
         self.assertIn("katex", self.index_html)

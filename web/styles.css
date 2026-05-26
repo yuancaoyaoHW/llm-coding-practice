@@ -926,6 +926,8 @@ h1 {
 
 .test-case pre,
 .case-io-grid pre,
+.run-comparison pre,
+.run-stream pre,
 .run-output {
   overflow: auto;
   white-space: pre-wrap;
@@ -966,6 +968,64 @@ h1 {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--surface);
+}
+
+.practice-output {
+  display: grid;
+  gap: 10px;
+}
+
+.run-empty,
+.run-entrypoint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.run-case-card,
+.run-stream {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.run-case-card.pass {
+  border-color: rgba(38, 134, 82, 0.35);
+}
+
+.run-case-card.fail {
+  border-color: rgba(191, 72, 64, 0.4);
+}
+
+.run-case-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.run-case-heading span {
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: var(--surface-alt);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.run-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.run-comparison span,
+.run-stream strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
 }
 
 [data-code-editor] {
@@ -1052,6 +1112,11 @@ h1 {
 
   .runner-panel {
     position: static;
+  }
+
+  .case-io-grid,
+  .run-comparison {
+    grid-template-columns: 1fr;
   }
 
   .runner-toolbar {
