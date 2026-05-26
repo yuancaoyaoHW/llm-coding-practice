@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+import { spawn } from 'node:child_process';
+
+let server;
+
+test.beforeAll(async () => {
+  server = spawn('python3', ['app/server.py', '8130'], { stdio: 'ignore' });
+  await waitForServer('http://127.0.0.1:8130/problems');
+});
+
+test.afterAll(() => {
+  server?.kill();
+});
+
+test('problem detail IDE loads solution and runs tests through the Python API', async ({ page }) => {
+  await page.goto('/problems/vit-patch', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await expect(page.getByRole('heading', { name: 'ViT Patch Embedding' })).toBeVisible();
+  await expect(page.locator('.monaco-editor')).toBeVisible();
+  await expect(page.getByRole('button', { name: /题目描述/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Case 1/ })).toBeVisible();
+
+  await page.getByRole('button', { name: /载入参考代码/ }).click();
+  const runRequest = page.waitForRequest((request) => request.method() === 'POST' && request.url().endsWith('/api/run'));
+  await page.getByRole('button', { name: /运行测试/ }).click();
+
+  const request = await runRequest;
+  expect(request.postDataJSON()).toMatchObject({ slug: 'vit-patch' });
+  await expect(page.locator('[data-run-case-status]').first()).toBeVisible({ timeout: 15000 });
+});
+
+async function waitForServer(url) {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {
+      // retry until server is ready
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`server did not start: ${url}`);
+}
