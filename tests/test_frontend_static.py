@@ -93,6 +93,15 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn("本地最近运行", self.app_js)
         self.assertNotIn("remote submission", self.app_js.lower())
 
+    def test_problem_list_matches_dashboard_layout_without_submission_pass_chips(self):
+        self.assertIn('class="problem-overview"', self.app_js)
+        self.assertIn('class="difficulty-distribution"', self.app_js)
+        self.assertIn('class="problem-card-meta"', self.app_js)
+        self.assertIn("随机一题", self.app_js)
+        self.assertNotIn('class="problem-stats"', self.app_js)
+        self.assertNotIn("submissions", self.app_js)
+        self.assertNotIn("% pass", self.app_js)
+
     def test_uses_markdown_it_and_katex_for_markdown_rendering(self):
         self.assertIn("markdown-it", self.index_html)
         self.assertIn("katex", self.index_html)

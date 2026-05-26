@@ -11,8 +11,8 @@ const navItems = [
 const pageMeta = {
   "/problems": {
     eyebrow: "Problems",
-    title: "手撕代码题库",
-    description: "按难度和方向浏览 95 道大模型工程核心题，详情页保留本地运行增强。",
+    title: "手撕代码",
+    description: "掌握大模型核心算法，从基础到进阶",
   },
   "/interview": {
     eyebrow: "Interview",
@@ -253,16 +253,68 @@ function problemDifficultyLabel(value) {
   return { EASY: "简单", MEDIUM: "中等", HARD: "困难" }[value] || value;
 }
 
-function problemStats(item) {
-  const submissions =
-    item.totalSubmissions === null || item.totalSubmissions === undefined
-      ? "暂无提交统计"
-      : `${item.totalSubmissions} submissions`;
+function problemCardMeta(item) {
   const acceptance =
     item.acceptanceRate === null || item.acceptanceRate === undefined
-      ? "暂无通过率"
-      : `${Number(item.acceptanceRate).toFixed(1)}% pass`;
-  return { submissions, acceptance };
+      ? "暂无"
+      : `${Number(item.acceptanceRate).toFixed(1)}%`;
+  const attempts =
+    item.totalSubmissions === null || item.totalSubmissions === undefined
+      ? "暂无提交"
+      : `${item.totalSubmissions} 次提交`;
+  const timeLimit = item.difficulty === "HARD" ? "10000ms" : "5000ms";
+  return { acceptance, attempts, timeLimit, memory: "512MB" };
+}
+
+function difficultyCounts(problems) {
+  return problems.reduce(
+    (counts, item) => ({ ...counts, [item.difficulty]: (counts[item.difficulty] || 0) + 1 }),
+    { EASY: 0, MEDIUM: 0, HARD: 0 },
+  );
+}
+
+function renderActivityHeatmap() {
+  const months = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"];
+  return `
+    <div class="activity-heatmap" aria-hidden="true">
+      <div class="heatmap-months">${months.map((month) => `<span>${month}</span>`).join("")}</div>
+      <div class="heatmap-grid">
+        ${Array.from({ length: 96 }, (_, index) => `<span class="${index === 95 ? "active" : ""}"></span>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderDifficultyDistribution(problems) {
+  const counts = difficultyCounts(problems);
+  const total = Math.max(problems.length, 1);
+  const segments = [
+    ["EASY", "简单"],
+    ["MEDIUM", "中等"],
+    ["HARD", "困难"],
+  ];
+  return `
+    <section class="difficulty-distribution" aria-label="难度分布">
+      <div class="distribution-heading">
+        <span>难度分布</span>
+        <span>共 ${problems.length} 题</span>
+      </div>
+      <div class="distribution-bar">
+        ${segments
+          .map(([key]) => `<span class="difficulty-${key.toLowerCase()}" style="width: ${(counts[key] / total) * 100}%"></span>`)
+          .join("")}
+      </div>
+      <div class="distribution-legend">
+        ${segments
+          .map(
+            ([key, label]) => `
+              <span><i class="difficulty-${key.toLowerCase()}"></i>${label} ${counts[key]} <em>(${Math.round((counts[key] / total) * 100)}%)</em></span>
+            `,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
 }
 
 function starterCode(problem) {
@@ -328,16 +380,44 @@ function filteredProblems() {
 function renderProblems() {
   const items = filteredProblems();
   const filters = state.problemFilters;
+  const allProblems = state.data.problems.problems;
   const difficulties = ["全部难度", "EASY", "MEDIUM", "HARD"];
   const categories = [
     "全部分类",
-    ...Array.from(new Set(state.data.problems.problems.map((item) => item.category))).sort(),
+    ...Array.from(new Set(allProblems.map((item) => item.category))).sort(),
   ];
+  const mastered = state.localState?.mastered || [];
+  const favorites = state.localState?.favorites || [];
+  const randomProblem = allProblems[Math.floor(Math.random() * allProblems.length)] || allProblems[0];
   return `
-    ${pageHero("/problems")}
-    ${statStrip()}
-    <section class="toolbar-band" data-problem-filters>
-      <input type="search" data-filter="search" value="${escapeHtml(filters.search)}" placeholder="搜索题目、slug 或分类" aria-label="搜索题目" />
+    <section class="problem-overview">
+      <div class="overview-copy">
+        <p class="eyebrow"><span></span> Problems</p>
+        <h1>手撕代码</h1>
+        <p>掌握大模型核心算法，从基础到进阶</p>
+      </div>
+      ${renderActivityHeatmap()}
+      <div class="overview-actions">
+        <a class="primary-action" href="/problems/${escapeHtml(randomProblem?.slug || "weight-init")}" data-link>随机一题 <strong>${allProblems.length}</strong></a>
+        <button type="button" data-reset-problems>收藏</button>
+      </div>
+    </section>
+    <section class="progress-card" aria-label="题库进度">
+      <div class="progress-copy">
+        <strong>通过进度</strong>
+        <div class="progress-track"><span style="width: ${(mastered.length / Math.max(allProblems.length, 1)) * 100}%"></span></div>
+        <p>${Math.round((mastered.length / Math.max(allProblems.length, 1)) * 100)}% 已通过</p>
+      </div>
+      <div class="progress-numbers">
+        <strong>${mastered.length} / ${allProblems.length} 题</strong>
+        <span><b>${allProblems.length}</b>总题数</span>
+        <span><b>${mastered.length}</b>已通过</span>
+        <span><b>${favorites.length}</b>收藏</span>
+      </div>
+    </section>
+    ${renderDifficultyDistribution(allProblems)}
+    <section class="problem-toolbar" data-problem-filters>
+      <input type="search" data-filter="search" value="${escapeHtml(filters.search)}" placeholder="搜索题目..." aria-label="搜索题目" />
       <select data-filter="difficulty" aria-label="难度">
         ${difficulties
           .map(
@@ -354,42 +434,38 @@ function renderProblems() {
           )
           .join("")}
       </select>
-      <button type="button" data-reset-problems>重置</button>
+      <button class="icon-button" type="button" data-reset-problems title="重置" aria-label="重置筛选">↻</button>
     </section>
-    <p class="result-summary">显示 ${items.length} / ${state.data.problems.count} 道题</p>
+    <p class="result-summary">⌁ 全部题目 · 显示 ${items.length} / ${allProblems.length} 道题</p>
     <section class="problem-grid">
       ${
         items.length
           ? items
-              .map(
-                (item) => {
-                  const stats = problemStats(item);
-                  return `
-                    <a class="item-card problem-card" href="/problems/${item.slug}" data-link>
-                      <div class="card-topline">
-                        <span class="badge difficulty-${item.difficulty.toLowerCase()}">${escapeHtml(problemDifficultyLabel(item.difficulty))}</span>
-                        <span>${escapeHtml(item.category)}</span>
-                      </div>
-                      <h2>${escapeHtml(item.title)}</h2>
-                      <p>${escapeHtml(item.slug)} · ${item.testCaseCount} public cases</p>
-                      <div class="problem-stats">
-                        <span>${escapeHtml(stats.submissions)}</span>
-                        <span>${escapeHtml(stats.acceptance)}</span>
-                      </div>
-                      <div class="problem-card-footer">
-                        <span>本地公开测试</span>
-                        <span>查看详情</span>
-                      </div>
-                    </a>
-                  `;
-                },
-              )
+              .map((item) => {
+                const meta = problemCardMeta(item);
+                return `
+                  <a class="item-card problem-card" href="/problems/${item.slug}" data-link>
+                    <h2>${escapeHtml(item.title)}</h2>
+                    <div class="card-topline">
+                      <span class="badge difficulty-${item.difficulty.toLowerCase()}">${escapeHtml(problemDifficultyLabel(item.difficulty))}</span>
+                      <span class="badge category-badge">${escapeHtml(item.category)}</span>
+                    </div>
+                    <div class="problem-card-meta">
+                      <span>◎ ${escapeHtml(meta.acceptance)}</span>
+                      <span>♙ ${escapeHtml(meta.attempts)}</span>
+                      <span>◷ ${escapeHtml(meta.timeLimit)}</span>
+                      <span>&lt;/&gt; ${escapeHtml(meta.memory)}</span>
+                    </div>
+                  </a>
+                `;
+              })
               .join("")
           : `<article class="empty-state"><h2>没有匹配的题目</h2><p>换一个关键词，或重置筛选条件。</p></article>`
       }
     </section>
   `;
 }
+
 
 function renderProblemDetail(path) {
   const slug = path.split("/").filter(Boolean)[1];
