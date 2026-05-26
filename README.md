@@ -67,7 +67,16 @@ python3 -m unittest discover -s tests
 python3 -m py_compile app/server.py app/judge.py scripts/fetch_llmforge_assets.py
 npm run build
 npm test
+npm run test:e2e
 python3 scripts/fetch_llmforge_assets.py
 ```
+
+证据等级说明：
+
+- `python3 -m unittest discover -s tests` 覆盖 Python API、静态合同和 Node 合同测试。
+- `npm test` 是 Python unittest 的 npm 包装命令，不是独立前端测试 runner。
+- `npm run build` 验证 Vite 能生成提交到 `web/` 的浏览器资产。
+- `npm run test:e2e` 才运行 Playwright 浏览器测试，覆盖 `/problems/vit-patch` 的 IDE 交互和移动端 workspace tab。
+- 截图只能作为人工辅助证据；自动验收以提交的 Playwright 测试为准。
 
 如果当前环境缺少 `torch`，题目运行结果会直接显示 `ModuleNotFoundError` 或缺依赖错误，这是预期行为，不会伪造通过结果。

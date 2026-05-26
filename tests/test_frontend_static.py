@@ -144,6 +144,14 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertEqual("mean: -0.00025", weight_init["testCases"][0]["expectedOutput"])
         self.assertEqual("std: 0.044202", weight_init["testCases"][1]["expectedOutput"])
 
+    def test_readme_distinguishes_validation_evidence_levels(self):
+        readme = README.read_text(encoding="utf-8")
+
+        self.assertIn("`npm test` 是 Python unittest 的 npm 包装命令", readme)
+        self.assertIn("`npm run test:e2e` 才运行 Playwright 浏览器测试", readme)
+        self.assertIn("截图只能作为人工辅助证据", readme)
+        self.assertIn("以提交的 Playwright 测试为准", readme)
+
     def test_readme_documents_react_vite_build_and_python_startup(self):
         readme = README.read_text(encoding="utf-8")
 
