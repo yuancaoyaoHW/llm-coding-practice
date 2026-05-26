@@ -1,0 +1,265 @@
+{
+  "source": "https://llmforge.cn/api/learning-paths",
+  "count": 3,
+  "learningPaths": [
+    {
+      "id": "cmo5mv2rb000np0bxc00sfh5p",
+      "title": "AI Agent 算法学习路线",
+      "description": "面向 AI Agent 算法方向的 9 周系统学习路线，从 Transformer 原理到前沿 Agent 架构，从检索优化到强化学习对齐，覆盖算法岗核心知识体系。适合有一定深度学习基础、希望深入研究大模型 Agent 方向的同学。\n\n| 周次 | 主题 | 核心产出 |\n|------|------|------|\n| 第一阶段 | 大模型基础 + 手撕 Transformer | 实现完整 Transformer Block |\n| 第二阶段 | Agent 核心理论 + ReAct | 复现 ReAct Agent |\n| 第三阶段 | 高级 Agent 架构 | 实现 ToT 解 24 点游戏 |\n| 第四阶段 | RAG 核心算法 | GraphRAG + RAGAS 评估 |\n| 第五阶段 | Agent Memory + 上下文工程 | 分层记忆架构设计 |\n| 第六阶段 | 强化学习决策优化 | DPO 微调实战 |\n| 第七至八阶段 | 算法创新项目实战 | 完整实验 + 代码开源 |\n| 第九阶段 | 开源与面试冲刺 | 简历打磨 + 模拟面试 |",
+      "createdAt": "2026-04-19T10:38:38.520Z",
+      "updatedAt": "2026-04-19T10:38:38.520Z",
+      "steps": [
+        {
+          "id": "cmo5mv2rb000op0bxoyvl5yb8",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第一阶段：大模型必备基础 + 手撕 Transformer",
+          "content": "## 目标\n\n从 Python/PyTorch 基础出发，系统理解 Transformer 架构的每一个核心组件，并通过手写实现加深理解。\n\n## 学习重点\n\n- Python 核心语法、NumPy/Pandas 基础\n- 神经网络核心概念：前向传播、反向传播、损失函数\n- PyTorch 张量操作、自动求导、模型搭建\n- Transformer 架构：Encoder/Decoder、Multi-Head Attention、FFN、残差连接、层归一化\n- MoE 架构初探：专家网络、门控网络、Top-K 激活\n\n## 手撕系列\n\n- 实现 PyTorch 神经网络训练（含反向传播）\n- 用 Excel 逐步演算 Transformer 矩阵计算（直觉理解 Q/K/V）\n- 纯 PyTorch 手撕 Multi-Head Attention + FFN\n- 组合模块，完成完整 Transformer Block\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [《动手学深度学习》](https://zh.d2l.ai/) | 深度学习经典入门教程，含中文视频 |\n| [Attention Is All You Need](https://arxiv.org/abs/1706.03762) | Transformer 原始论文，必读 |\n| [The Illustrated Transformer](http://jalammar.github.io/illustrated-transformer/) | 最好的 Transformer 图解博客 |\n| [Karpathy: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ) | 从零手撕神经网络系列 |\n| [nanoGPT](https://github.com/karpathy/nanoGPT) | 500 行实现 GPT，算法岗必看 |\n| [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) | 从零构建大模型的完整代码 |\n\n## 每周学习建议\n\nDay 1-2：Python & PyTorch 基础，手撕前馈神经网络\n\nDay 3-4：精读 Transformer 论文，逐步推导矩阵计算过程\n\nDay 5-6：手撕 Multi-Head Attention 和完整 Transformer Block\n\nDay 7：学习 MoE 架构，梳理 BERT/T5/GPT 架构差异\n\n## 完成标志\n\n能不查资料徒手写出 Multi-Head Attention 的前向传播代码，并解释为什么要除以 $\\sqrt{d_k}$。",
+          "order": 0,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000pp0bx1ttsl6iu",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第二阶段：Agent 核心理论 + ReAct 框架",
+          "content": "## 目标\n\n建立 AI Agent 的系统认知，深入理解 ReAct 框架的工作原理，并动手复现一个基础 ReAct Agent。\n\n## 核心概念\n\nAgent 的三大核心组件：\n\n- 规划（Planning）：分解目标，制定行动步骤\n- 记忆（Memory）：短期上下文 + 长期外部存储\n- 工具调用（Tool Use）：调用 API/函数获取信息或执行操作\n\nReAct 框架的核心循环：\n\n```\n思考（Thought）：分析当前状态，规划下一步\n行动（Action）：调用工具/API 执行操作\n观察（Observation）：获取工具返回结果\n... 循环直到得出最终答案\n```\n\n## 必读论文\n\n| 论文 | 说明 |\n|------|------|\n| [ReAct](https://arxiv.org/abs/2210.03629) | Reasoning + Acting 框架，Agent 领域入门必读 |\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/) | Lil'Log 的 Agent 综述博客，覆盖规划/记忆/工具 |\n| [LangChain ReAct Agent](https://python.langchain.com/v0.1/docs/modules/agents/agent_types/react/) | 框架级 ReAct 实现，快速上手 |\n| [Lagent](https://github.com/InternLM/lagent) | 书生浦语团队开源的 Agent 框架 |\n| [Hello-Agents](https://datawhalechina.github.io/hello-agents/) | Datawhale 出品的 Agent 开发教程 |\n\n## 面试高频题\n\n- ReAct 框架的工作原理？Thought/Action/Observation 循环的设计动机？\n- ReAct 和 Chain-of-Thought（CoT）有什么本质区别？\n- ReAct 在哪些场景下会失败？有什么改进方向？\n\n## 完成标志\n\n能独立实现一个可调用搜索引擎工具的 ReAct Agent，并分析其局限性。",
+          "order": 1,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000qp0bx1r6mt50s",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第三阶段：高级 Agent 架构：规划、反思与搜索",
+          "content": "## 目标\n\n掌握 Reflexion、Tree of Thoughts 等高级 Agent 架构，理解多智能体协作的设计范式，能够对比分析不同架构的优缺点。\n\n## 核心算法对比\n\n| 架构 | 核心思想 | 适用场景 |\n|------|------|------|\n| ReAct | 思考-行动交替 | 工具调用、信息检索 |\n| Reflexion | 自我反思，从失败学习 | 需要多次尝试的任务 |\n| Tree of Thoughts | 树状搜索 + LLM 评估 | 复杂推理、规划问题 |\n| Self-Consistency | 多路径投票 | 数学推理、逻辑问题 |\n\nReflexion 的算法流程：\n\n1. Actor 生成初始行动\n2. Evaluator 评估行动结果（成功/失败/部分成功）\n3. Self-Reflection 生成自然语言反思\n4. 将反思存入 Memory\n5. Actor 基于历史反思重新规划\n\n## 必读论文\n\n| 论文 | 说明 |\n|------|------|\n| [Reflexion](https://arxiv.org/abs/2303.11366) | 自我反思机制，通过语言反思改进决策 |\n| [Tree of Thoughts](https://arxiv.org/abs/2305.10601) | 将 LLM 作为搜索启发式函数 |\n| [AutoGen](https://arxiv.org/abs/2308.08155) | 对话驱动的多智能体框架 |\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [Reflexion 官方代码](https://github.com/noahshinn/reflexion) | 含伪代码说明 |\n| [tree-of-thoughts](https://github.com/kyegomez/tree-of-thoughts) | ToT 开源实现 |\n| [Self-Consistency](https://arxiv.org/abs/2203.11171) | 多路径一致性采样论文 |\n| [MetaGPT](https://arxiv.org/abs/2308.00352) | 基于 SOP 的 Multi-Agent 协作 |\n| [AutoGen 官方教程](https://microsoft.github.io/autogen/) | 微软多智能体框架 |\n\n## 实战任务\n\n- 用 Python 实现一个简化的 ToT 搜索策略，解决 24 点游戏\n- 使用 AutoGen 或 CrewAI 搭建 Coder + Critic 协作 Agent\n- 绘制 ReAct/Reflexion/ToT 算法流程对比图\n\n## 面试高频题\n\n- Reflexion 的反思机制如何实现？它和 RL 中的 Credit Assignment 有什么关系？\n- Tree of Thoughts 和传统 MCTS 的区别是什么？\n- Multi-Agent 系统中如何解决目标冲突和责任分散的问题？",
+          "order": 2,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000rp0bx5lwpq1ae",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第四阶段：RAG 核心算法：从密集检索到图检索",
+          "content": "## 目标\n\n深入理解现代 RAG 系统的检索算法，掌握 GraphRAG、Self-RAG 等前沿方案，具备手撕检索算法和评估 RAG 系统的能力。\n\n## 检索算法体系\n\n| 类型 | 代表算法 | 特点 |\n|------|------|------|\n| 稀疏检索 | BM25, TF-IDF | 关键词匹配，可解释性强 |\n| 密集检索 | DPR, ColBERT | 语义相似度，泛化性好 |\n| 混合检索 | Hybrid Search | 结合稀疏与密集，效果通常最佳 |\n| 图检索 | GraphRAG | 知识图谱 + 社群摘要，适合全局理解 |\n\nBM25 核心公式：\n\n$$\\text{BM25}(q, d) = \\sum_{t \\in q} \\text{IDF}(t) \\cdot \\frac{f(t,d) \\cdot (k_1+1)}{f(t,d) + k_1 \\cdot (1 - b + b \\cdot \\frac{|d|}{\\text{avgdl}})}$$\n\n## 必读论文与资料\n\n| 资源 | 说明 |\n|------|------|\n| [DPR](https://arxiv.org/abs/2004.04906) | 双编码器密集检索，现代 RAG 的基础 |\n| [Self-RAG](https://arxiv.org/abs/2310.11511) | 通过 reflection tokens 自主决定检索时机 |\n| [CRAG](https://arxiv.org/abs/2401.15884) | 纠正性 RAG，对检索结果进行质量评估 |\n| [Modular RAG](https://arxiv.org/pdf/2407.21059) | RAG 系统模块化综述 |\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [All-in-RAG](https://github.com/datawhalechina/all-in-rag) | Datawhale 出品的 RAG 全流程教程 |\n| [RAG Techniques](https://github.com/NirDiamant/RAG_Techniques) | 各类 RAG 优化技巧汇总 |\n| [RAGAs 评估框架](https://docs.ragas.io/) | Faithfulness/Answer Relevancy 等指标 |\n| [FlashRAG](https://github.com/RUC-NLPIR/FlashRAG) | RAG 研究框架，含 Baseline 复现 |\n| [LightRAG](https://github.com/HKUDS/LightRAG) | 轻量化 GraphRAG 实现 |\n\n## 实战任务\n\n- Python 手撕 BM25 算法（不借助库）\n- 使用 FAISS 构建向量索引并进行相似度搜索\n- 使用 RAGAs 对一个基础 RAG 系统进行 Faithfulness 评估\n\n## 面试高频题\n\n- GraphRAG 相比传统 RAG 的核心算法改进是什么？适用于什么场景？\n- 密集检索和稀疏检索的优缺点？为什么混合检索通常效果更好？\n- RAGAS 框架中 Faithfulness 和 Answer Relevancy 分别如何计算？\n- Self-RAG 的 reflection token 机制如何工作？\n\n## 完成标志\n\n能搭建一个完整的 RAG 系统（分块→嵌入→检索→重排→生成），并用 RAGAs 量化评估效果。",
+          "order": 3,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000sp0bx953gbsu1",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第五阶段：Agent Memory 与上下文工程算法",
+          "content": "## 目标\n\n掌握 Agent 记忆系统的核心算法设计，理解上下文选择与压缩策略，具备设计高效长期记忆架构的能力。\n\n## 记忆分类体系\n\n| 类型 | 存储位置 | 特点 |\n|------|------|------|\n| 感知记忆 | 原始输入 | 即时，不持久 |\n| 短期记忆（上下文窗口） | In-context | 受 Token 限制 |\n| 长期记忆 | 外部向量数据库 | 持久，需检索 |\n| 程序记忆 | 模型参数 | 通过训练获得 |\n\nGenerative Agents 记忆评分公式：\n\n$$\\text{Score}(m) = w_1 \\cdot \\text{Recency}(m) + w_2 \\cdot \\text{Importance}(m) + w_3 \\cdot \\text{Relevance}(m, q)$$\n\n其中 Recency 使用指数衰减 $\\gamma^{\\Delta t}$，Importance 由语言模型打分（1-10），Relevance 为余弦相似度。\n\n## 必读论文\n\n| 论文 | 说明 |\n|------|------|\n| [Generative Agents](https://arxiv.org/abs/2304.03442) | 经典 Memory 机制：评分 + 检索 + 反思 |\n| [MemGPT](https://arxiv.org/abs/2310.08560) | 受操作系统启发的分层记忆管理 |\n| [Lost in the Middle](https://arxiv.org/abs/2307.03172) | 长上下文中信息位置对模型的影响 |\n| [LongLLMLingua](https://arxiv.org/abs/2310.06839) | 上下文压缩技术 |\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [Lil'Log: Agent Memory](https://lilianweng.github.io/posts/2023-06-23-agent/#memory) | Memory 机制综述博客 |\n| [Mem0](https://github.com/mem0ai/mem0) | 生产可用的 Agent 记忆框架 |\n| [MemGPT 开源库](https://github.com/cpacker/MemGPT) | MemGPT 官方实现 |\n| [LlamaIndex Context Postprocessors](https://docs.llamaindex.ai/) | 上下文过滤与压缩工具 |\n\n## 实战任务\n\n- 基于 MemGPT 实现一个长文档问答任务\n- 实现自定义上下文过滤器（按关键词或时间戳过滤）\n- 设计包含评分、压缩、检索的完整 Agent Memory 方案并绘制架构图\n\n## 面试高频题\n\n- 如何设计 Agent 的长期记忆机制？写入、更新、读取的全流程如何设计？\n- MemGPT 和传统 RAG 在处理长上下文时有何本质区别？\n- 记忆压缩和检索精度的 trade-off 如何平衡？\n\n## 完成标志\n\n能画出一个完整的分层记忆系统架构图，说明每个组件的作用和数据流动方式。",
+          "order": 4,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000tp0bxh104d69v",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第六阶段：基于强化学习的 Agent 决策优化",
+          "content": "## 目标\n\n掌握 RL 基础理论与主流对齐算法（PPO/DPO/GRPO），理解如何将 Agent 决策过程建模为强化学习问题，具备设计奖励函数的能力。\n\n## Agent + RL 的建模框架\n\n将 Agent 决策过程建模为马尔可夫决策过程（MDP）：\n\n- 状态 $s_t$：当前对话历史 + 工具调用结果\n- 动作 $a_t$：生成的 Token 序列或工具调用\n- 奖励 $r_t$：任务完成度 / 人类偏好评分\n- 策略 $\\pi_\\theta$：语言模型本身\n\n## 三大对齐算法\n\n| 算法 | 奖励模型 | 参考模型 | 核心特点 |\n|------|:---:|:---:|------|\n| PPO | 需要 | 需要 | 稳定但复杂，需要 4 个模型 |\n| DPO | 不需要 | 需要 | 简洁，直接从偏好数据学习 |\n| GRPO | 不需要 | 需要 | 组相对优化，DeepSeek-R1 采用 |\n\nDPO 损失函数推导：\n\n从 RLHF 的最优策略 $\\pi^*(y|x) \\propto \\pi_{\\text{ref}}(y|x) \\exp\\left(\\frac{r(x,y)}{\\beta}\\right)$ 出发，代入 Bradley-Terry 偏好模型，得到：\n\n$$\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}\\left[\\log\\sigma\\left(\\beta \\log \\frac{\\pi_\\theta(y_w|x)}{\\pi_{\\text{ref}}(y_w|x)} - \\beta \\log \\frac{\\pi_\\theta(y_l|x)}{\\pi_{\\text{ref}}(y_l|x)}\\right)\\right]$$\n\n## 必读论文\n\n| 论文 | 说明 |\n|------|------|\n| [PPO](https://arxiv.org/abs/1707.06347) | 近端策略优化，RLHF 经典算法 |\n| [DPO](https://arxiv.org/abs/2305.18290) | 直接偏好优化，无需显式奖励模型 |\n| [GRPO](https://arxiv.org/pdf/2402.03300) | DeepSeek 提出的组相对策略优化 |\n| [Toolformer](https://arxiv.org/abs/2302.04761) | 用 RL 思想让模型学会使用工具 |\n\n## 学习资源\n\n| 资源 | 说明 |\n|------|------|\n| [HuggingFace Deep RL Course](https://huggingface.co/learn/deep-rl-course/) | 免费 RL 入门课程 |\n| [《动手学强化学习》](https://hrl.boyuai.com/) | 中文 RL 教程 |\n| [TRL 文档](https://huggingface.co/docs/trl/main/en/dpo_trainer) | DPO/PPO 训练实战 |\n| [OpenRLHF](https://github.com/OpenLLMAI/OpenRLHF) | 开源 RLHF 训练框架 |\n| [100+ LLM/RL 算法原理图](https://github.com/changyeyu/LLM-RL-Visualized) | 可视化理解 PPO/DPO/GRPO |\n\n## 实战任务\n\n- 手推 DPO 损失函数（从 RLHF 优化目标推导）\n- 使用 TRL 库的 DPOTrainer 完成一次偏好对齐微调\n- 为一个 Agent 工具调用任务设计奖励函数\n\n## 面试高频题\n\n- 如何将 Agent 的决策过程建模为 RL 问题？State/Action/Reward 如何定义？\n- DPO 为什么比 PPO 更稳定？两者在 Agent 场景下各有什么优劣？\n- 在稀疏奖励的 Agent 任务中，如何设计 Reward Shaping？\n\n## 完成标志\n\n能推导 DPO 的损失函数，并解释为什么它不需要显式的奖励模型。",
+          "order": 5,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000up0bxzjrdehlq",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第七至八阶段：算法创新项目实战",
+          "content": "## 目标\n\n完成 1 个有实质算法创新的项目，从问题定义到实验分析走完完整流程。\n\n## 项目方向一：Agentic RAG with Self-Correction\n\n### 问题背景\n\n传统 RAG 系统「一次检索定成败」，在需要多步推理或信息汇总的复杂问题上表现不佳。\n\n### 算法设计\n\n1. 迭代检索（Iterative Retrieval）：Agent 对初步检索结果进行评估，判断信息是否充分\n2. 自我纠正（Self-Correction）：若信息不足或存在矛盾，自主生成更精确的查询，进行多轮检索\n3. 自适应规划（进阶）：用强化学习训练查询生成策略，最大化最终答案准确性\n\n### 实验设计\n\n| 要素 | 内容 |\n|------|------|\n| 数据集 | HotpotQA、QASPER（多跳推理数据集） |\n| 对比基线 | Naive RAG、ReAct Agent |\n| 评估指标 | F1、Recall@K、Answer Correctness、检索轮数（效率） |\n| 消融实验 | 分别验证 Self-Correction 和 Iterative Retrieval 模块的贡献 |\n\n---\n\n## 项目方向二：Hierarchical Memory Agent for Long-Term Tasks\n\n### 问题背景\n\n现有 Agent 的记忆机制通常是扁平向量存储，难以在长期、多任务场景中有效组织和检索记忆。\n\n### 算法设计\n\n1. 分层记忆（Hierarchical Memory）：\n   - 事件记忆（Event Memory）：高层事件总结，语义压缩\n   - 工作记忆（Working Memory）：底层原始信息，保留细节\n2. 自动总结（Autonomous Summarization）：任务结束后自动将工作记忆归纳存入事件记忆\n3. 分层检索（Layered Retrieval）：先在事件记忆定位，再深入工作记忆获取细节\n\n### 实验设计\n\n| 要素 | 内容 |\n|------|------|\n| 数据集 | 自建长对话多主题数据集（如整理多场会议纪要） |\n| 对比基线 | Sliding Window Memory、Naive Vector Store |\n| 评估指标 | 信息保留率、压缩比、检索速度 |\n| 消融实验 | 分别验证分层结构和自动总结模块的有效性 |\n\n---\n\n## 两周执行计划\n\n| 天数 | 阶段 | 目标 |\n|------|------|------|\n| Day 43-44 | 选题 + 文献调研 | 选定方向，精读 5-7 篇核心论文，梳理 Related Work |\n| Day 45-46 | 算法 + 实验方案设计 | 绘制算法流程图，确定数据集/基线/评估指标/消融方案 |\n| Day 47-51 | 编码：框架 + 基线 | 搭建数据处理和评估脚本，实现所有基线方法 |\n| Day 52-55 | 编码：核心算法 | 实现创新算法模块 |\n| Day 56-58 | 实验 + 结果分析 | 运行全部实验，可视化结果，分析实验结论 |\n| Day 59-60 | 整理代码与文档 | 撰写 README，整理实验记录，准备开源 |\n\n## 推荐工具链\n\n| 工具 | 用途 |\n|------|------|\n| [Weights & Biases](https://wandb.ai/) | 实验管理与可视化 |\n| [RAGAs](https://github.com/explodinggradients/ragas) | RAG 系统评估 |\n| [OpenCompass](https://github.com/open-compass/opencompass) | 大模型综合评测 |\n| [LlamaIndex](https://github.com/run-llama/llama_index) | RAG/Agent 开发框架 |\n| [LangChain](https://github.com/langchain-ai/langchain) | Agent 工具链框架 |",
+          "order": 6,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        },
+        {
+          "id": "cmo5mv2rb000vp0bxe8skirww",
+          "pathId": "cmo5mv2rb000np0bxc00sfh5p",
+          "title": "第九阶段：项目开源与面试冲刺",
+          "content": "## 目标\n\n完成代码整理与开源准备，打磨简历和面试话术，系统复习算法岗面试的核心知识点。\n\n## 项目开源准备\n\n一个优秀的开源项目 README 应包含：\n\n- 项目简介：一句话说清楚解决了什么问题\n- 快速上手：5 分钟内可以运行的最小示例\n- 算法原理：核心思路的图文说明（流程图/架构图）\n- 实验结果：和基线的对比数据，用表格呈现\n- 引用方式：BibTeX 格式\n\n## 面试话术框架（STAR-算法版）\n\n| 维度 | 内容要点 |\n|------|------|\n| Situation（背景） | 现有方法的局限性是什么，为什么这个问题值得研究 |\n| Task（任务） | 你要解决的具体问题和优化目标 |\n| Action（行动） | 你设计的算法，创新点，为什么这样设计而不是其他方案 |\n| Result（结果） | 实验结果，对比了哪些基线，提升了多少，发现了哪些规律 |\n\n## 算法岗简历要素\n\n- 项目经历：突出算法创新点、实验设计严谨性、数据支撑的效果提升\n- 技术栈：PyTorch、HuggingFace、常用训练框架、评估工具\n- 开源贡献：GitHub 链接、Star 数量、项目活跃度\n- 理论基础：能从公式和原理层面回答深度追问\n\n## 每日学习计划\n\n| 天 | 主题 | 资源 |\n|----|------|------|\n| Day 61-62 | 代码整理 + README 撰写 | [如何写好 README](https://www.makeareadme.com/) |\n| Day 63 | 简历项目经历打磨 | 按 STAR 框架重写每段项目经历 |\n| Day 64 | 准备项目介绍逐字稿（3-5 分钟） | 覆盖背景/方案/对比/结论 |\n| Day 65 | 模拟深度追问 | 针对「为什么不用 XX 方法」「算法的局限性」等 |\n| Day 66 | 算法理论题复习 | [LLM 面试笔记](https://github.com/wdndev/llm_interview_note) |\n| Day 67 | 模拟面试 + 复盘 | 录像回看，针对性改进 |\n\n## 核心学习资源汇总\n\n| 资源 | 链接 |\n|------|------|\n| LLM/RL 可视化算法原理图 | [GitHub](https://github.com/changyeyu/LLM-RL-Visualized) |\n| Karpathy nanoGPT | [GitHub](https://github.com/karpathy/nanoGPT) |\n| All-in-RAG（Datawhale） | [GitHub](https://github.com/datawhalechina/all-in-rag) |\n| Hello-Agents（Datawhale） | [教程](https://datawhalechina.github.io/hello-agents/) |\n| LLM 面试笔记 | [GitHub](https://github.com/wdndev/llm_interview_note) |\n| Awesome LLM Reasoning | [GitHub](https://github.com/atfortes/Awesome-LLM-Reasoning) |\n\n## 完成标志\n\n能在 5 分钟内清晰地讲完自己的项目（背景→问题→方案→实验→结论），并对面试官的深度追问给出有理有据的回答。",
+          "order": 7,
+          "createdAt": "2026-04-19T10:38:38.520Z"
+        }
+      ]
+    },
+    {
+      "id": "cmo5mv2r4000bp0bxolw7maer",
+      "title": "大模型手撕刷题路线",
+      "description": "按照大模型知识体系，从基础激活函数到顶级注意力架构，精选 60+ 道核心手撕题，循序渐进刷透大模型底层实现。\n\n每个阶段配有刷题重点说明，建议**先理解原理再动手实现**，用刷题验证和加深理解。",
+      "createdAt": "2026-04-19T10:38:38.512Z",
+      "updatedAt": "2026-04-19T10:38:38.512Z",
+      "steps": [
+        {
+          "id": "cmo5mv2r4000cp0bxaiqczqvt",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第一阶段：神经网络基础算子",
+          "content": "## 目标\n\n掌握深度学习最基础的算子实现，建立「手写 = 真懂」的学习习惯。这一关全部是 🟢 简单题，但是大模型所有高级组件的基石。\n\n## 刷题清单\n\n### 激活函数（必刷）\n\n- [Implement ReLU](/problems/relu#easy) 🟢 简单 — 最基础，理解梯度截断\n- [Sigmoid 激活函数](/problems/sigmoid#easy) 🟢 简单 — 二分类基础，注意数值稳定性\n- [GELU Activation](/problems/gelu#easy) 🟢 简单 — BERT/GPT 标配，理解 erf 近似\n- [Tanh 激活函数](/problems/tanh-activation#easy) 🟢 简单 — RNN 时代经典\n- [LeakyReLU 激活函数](/problems/leaky-relu#easy) 🟢 简单 — 解决 dying ReLU 问题\n\n### 归一化（必刷）\n\n- [Implement LayerNorm](/problems/layernorm#medium) 🟡 中等 — Transformer 核心组件，必须手写\n- [Implement RMSNorm](/problems/rmsnorm#medium) 🟡 中等 — LLaMA 系列标配，比 LayerNorm 更轻量\n- [Implement BatchNorm](/problems/batchnorm#medium) 🟡 中等 — 理解 running stats 的训练/推理差异\n\n### 基础层\n\n- [Implement Softmax](/problems/softmax#easy) 🟢 简单 — 数值稳定 trick（减 max）是考点\n- [Embedding Layer](/problems/embedding#easy) 🟢 简单 — 词表映射，理解 weight tying\n- [Kaiming Initialization](/problems/weight-init#easy) 🟢 简单 — 正确初始化是训练稳定的第一步\n- [Implement Dropout](/problems/dropout#easy) 🟢 简单 — 训练/推理行为不同，逐 token 实现\n- [Simple Linear Layer](/problems/linear#medium) 🟡 中等 — 手实现 nn.Linear，理解矩阵乘法\n\n## 刷题重点\n\n- 每道题都要先**不看代码**自己推导公式，再实现\n- 重点关注**数值稳定性**（Softmax 减 max、LayerNorm 加 eps）\n- 理解**训练模式 vs 推理模式**的区别（BatchNorm、Dropout）\n",
+          "order": 0,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000dp0bxjtizcu6r",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第二阶段：Attention 机制核心",
+          "content": "## 目标\n\nAttention 是大模型的心脏。从最基础的缩放点积注意力开始，逐步实现各种变体，理解每次改进解决了什么问题。\n\n## 刷题清单\n\n### 基础（必刷，按顺序）\n\n- [因果注意力掩码](/problems/causal-mask#easy) 🟢 简单 — 理解为什么 GPT 需要 mask\n- [Softmax Attention](/problems/attention#easy) 🟢 简单 — 所有注意力的基础，QKV 计算\n- [Causal Self-Attention](/problems/causal-attention#medium) 🟡 中等 — 在 Softmax Attention 上加 mask\n- [Multi-Head Attention](/problems/mha#hard) 🔴 困难 — 多头拆分与合并，完整实现\n\n### 位置编码（必刷）\n\n- [Sinusoidal Position Encoding](/problems/sinusoidal-pe#easy) 🟢 简单 — 原始 Transformer 位置编码\n- [Rotary Position Embedding (RoPE)](/problems/rope#medium) 🟡 中等 — LLaMA/Qwen 标配，旋转矩阵实现\n\n### 注意力变体（进阶）\n\n- [Multi-Head Cross-Attention](/problems/cross-attention#medium) 🟡 中等 — Encoder-Decoder 架构基础\n- [Grouped Query Attention](/problems/gqa#hard) 🔴 困难 — LLaMA-2/3 优化，减少 KV 参数量\n- [ALiBi Attention](/problems/alibi#medium) 🟡 中等 — 位置偏置的另一种思路\n- [Sliding Window Attention](/problems/sliding-window#medium) 🟡 中等 — Mistral 局部注意力，降低复杂度\n- [Flash Attention (Tiled)](/problems/flash-attention#hard) 🔴 困难 — IO 感知的分块计算，必须理解\n\n## 刷题重点\n\n- **causal-mask → attention → causal-attention → mha**这条线必须一步一步手写\n- Flash Attention 重点理解**分块(tiling)**思想，不要死记公式\n- GQA 的核心：KV head 数 < Q head 数，理解 `repeat_kv` 操作\n",
+          "order": 1,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000ep0bxwhx693it",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第三阶段：Transformer 完整模块",
+          "content": "## 目标\n\n掌握 Transformer 各关键模块，能从零拼装出一个完整 Block，理解各组件之间的依赖关系。\n\n## 刷题清单\n\n### FFN 变体（必刷）\n\n- [GLU 门控线性单元](/problems/glu#easy) 🟢 简单 — 门控机制基础，sigmoid 作门\n- [SwiGLU Activation](/problems/swiglu#medium) 🟡 中等 — LLaMA FFN 标配，SiLU 门控\n- [SwiGLU MLP](/problems/mlp#medium) 🟡 中等 — 完整 FFN 实现，gate/up/down 三矩阵\n\n### 完整 Block（必刷）\n\n- [Adaptive LayerNorm Zero (adaLN-Zero)](/problems/adaln-zero#medium) 🟡 中等 — DiT 条件归一化，扩散模型必考\n- [GPT-2 Transformer Block](/problems/gpt2-block#hard) 🔴 困难 — 完整 GPT Block，理解残差连接顺序\n\n### 编码器-解码器\n\n- [Encoder-Decoder 交叉注意力](/problems/encoder-decoder-attention#medium) 🟡 中等 — Seq2Seq 架构，Q 来自 decoder，KV 来自 encoder\n\n### 视觉 Transformer\n\n- [ViT Patch Embedding](/problems/vit-patch#medium) 🟡 中等 — 图像分块到 token，多模态基础\n- [ViT Transformer Block](/problems/vit-block#hard) 🔴 困难 — 视觉 Transformer 完整 Block\n\n## 刷题重点\n\n- GPT-2 Block 的残差连接顺序：**Pre-LN vs Post-LN**的区别是关键考点\n- SwiGLU 理解为什么用三个投影矩阵（gate、up、down），而不是两个\n",
+          "order": 2,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000fp0bxtmi9e4my",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第四阶段：损失函数与评估指标",
+          "content": "## 目标\n\n大模型训练和评估的\"度量衡\"。从基础交叉熵到对比学习损失，理解每个损失函数的设计动机。\n\n## 刷题清单\n\n### 基础损失（必刷）\n\n- [Cross-Entropy Loss](/problems/cross-entropy#easy) 🟢 简单 — 语言模型预训练的核心损失\n- [困惑度（Perplexity）](/problems/perplexity#easy) 🟢 简单 — LM 标准评估指标，PPL = exp(CE)\n- [KL 散度](/problems/kl-divergence#medium) 🟡 中等 — 知识蒸馏、VAE、RLHF 中都用到\n- [Label Smoothing Loss](/problems/label-smoothing#easy) 🟢 简单 — 防过拟合的正则化技巧\n\n### 对比学习损失\n\n- [Contrastive Loss (InfoNCE)](/problems/contrastive-loss#medium) 🟡 中等 — 对比学习基础，CLIP 前身\n- [Triplet Loss](/problems/triplet-loss#medium) 🟡 中等 — 三元组损失，嵌入模型训练\n\n### 评估与生成\n\n- [Token 准确率](/problems/token-accuracy#easy) 🟢 简单 — 序列预测准确率，注意 ignore_index\n- [BLEU 评分](/problems/bleu-score#medium) 🟡 中等 — 机器翻译标准评估，n-gram 精度\n- [知识蒸馏损失](/problems/distillation-loss#medium) 🟡 中等 — 软标签蒸馏，KL + CE 加权\n\n### MoE 专项\n\n- [MoE Load Balancing Loss](/problems/moe-load-balance#medium) 🟡 中等 — 防止 expert collapse 的辅助损失\n- [Focal Loss](/problems/focal-loss#medium) 🟡 中等 — 解决类别不平衡，检测模型常用\n- [Multi-Token Prediction Loss](/problems/multi-token-prediction#medium) 🟡 中等 — Meta LLaMA-3 的 MTP 预训练目标\n\n## 刷题重点\n\n- KL 散度的**非对称性**：KL(P||Q) ≠ KL(Q||P)，蒸馏时 student 逼近 teacher\n- InfoNCE 理解为什么分母要遍历所有负样本（in-batch negative）\n",
+          "order": 3,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000gp0bxxd3gi1hh",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第五阶段：训练优化技术",
+          "content": "## 目标\n\n工业级大模型训练的核心工程技术：优化器、学习率调度、梯度处理、内存优化。\n\n## 刷题清单\n\n### 优化器（必刷）\n\n- [Adam Optimizer](/problems/adam#medium) 🟡 中等 — 现代 LLM 训练标配，一阶+二阶矩\n- [AdamW 优化器](/problems/adamw#medium) 🟡 中等 — 解耦权重衰减，比 Adam+L2 更正确\n\n### 学习率调度\n\n- [线性学习率预热](/problems/linear-warmup#easy) 🟢 简单 — 训练初期防梯度爆炸\n- [Cosine LR Scheduler with Warmup](/problems/cosine-lr#medium) 🟡 中等 — LLM 训练标配调度策略\n- [EMA 指数移动平均](/problems/ema-update#easy) 🟢 简单 — 模型权重平滑，推理性能更稳定\n\n### 梯度处理\n\n- [Gradient Norm Clipping](/problems/gradient-clipping#easy) 🟢 简单 — 防梯度爆炸，稳定训练必备\n- [Gradient Accumulation](/problems/gradient-accumulation#easy) 🟢 简单 — 模拟大 batch size，显存受限时必用\n\n### 内存优化（进阶）\n\n- [Activation Checkpointing](/problems/activation-checkpointing#medium) 🟡 中等 — 用计算换内存，训练大模型必备\n- [Mixed Precision Training Step](/problems/mixed-precision#medium) 🟡 中等 — FP16 前向 + FP32 权重，loss scaling\n\n## 刷题重点\n\n- **Adam vs AdamW**：权重衰减应该加在梯度上（L2）还是直接加在参数上（AdamW）\n- Gradient Clipping：clip by norm vs clip by value 的区别\n- 混合精度：理解 loss scaling 为什么能防止 FP16 梯度下溢\n",
+          "order": 4,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000hp0bxcclc8q9x",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第六阶段：参数高效微调（PEFT）",
+          "content": "## 目标\n\n用不到 1% 的参数量达到全量微调的效果。LoRA 系列是大模型微调领域最重要的工程技术，面试必考。\n\n## 刷题清单\n\n- [LoRA (Low-Rank Adaptation)](/problems/lora#medium) 🟡 中等 — 低秩分解微调，最重要的 PEFT 方法\n- [QLoRA](/problems/qlora#hard) 🔴 困难 — 量化 + LoRA，4-bit 显存运行大模型\n- [Prefix Tuning 前缀微调](/problems/prefix-tuning#medium) 🟡 中等 — 软提示词，冻结主干只训 prefix\n- [INT8 Quantized Linear](/problems/int8-quantization#hard) 🔴 困难 — 量化基础，理解 scale/zero-point\n\n## 核心知识点\n\n### LoRA 原理\n\n$$W' = W_0 + \\Delta W = W_0 + BA$$\n\n- $W_0$：冻结的预训练权重（$d \\times k$）\n- $B \\in \\mathbb{R}^{d \\times r}$，$A \\in \\mathbb{R}^{r \\times k}$，秩 $r \\ll \\min(d,k)$\n- 只训练 A 和 B，参数量从 $O(dk)$ 降到 $O(r(d+k))$\n- 推理时可合并：$W' = W_0 + BA$，**无额外延迟**\n\n### QLoRA 额外知识\n\n- NF4（Normal Float 4-bit）量化：比均匀量化更好地保留信息\n- Double Quantization：对量化常数再次量化\n- Paged Optimizer：GPU OOM 时分页到 CPU\n\n## 刷题重点\n\n- LoRA 实现中，B 初始化为**全零**，A 正态初始化，保证训练开始时 ΔW = 0\n- 量化中 scale 和 zero_point 的计算公式要能手写\n",
+          "order": 5,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000ip0bxabr2iv82",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第七阶段：RLHF 与对齐训练",
+          "content": "## 目标\n\n让 LLM 与人类偏好对齐的核心算法。从 PPO 到 DPO 到最新的 GRPO，理解每种方法的优劣权衡。\n\n## 刷题清单\n\n### 奖励建模\n\n- [Bradley-Terry Reward Model Loss](/problems/reward-model#medium) 🟡 中等 — 偏好对比损失，RLHF 奖励模型训练\n- [KL 惩罚（RLHF）](/problems/kl-penalty#easy) 🟢 简单 — 防止策略偏离参考模型\n\n### 策略优化\n\n- [PPO Clipped Loss](/problems/ppo-loss#medium) 🟡 中等 — ratio clip 目标，RLHF 阶段经典算法\n- [DPO Loss](/problems/dpo-loss#medium) 🟡 中等 — 无需奖励模型的偏好对齐，简洁优雅\n- [GRPO Loss](/problems/grpo-loss#hard) 🔴 困难 — DeepSeek-R1 使用，组相对策略优化\n\n## 技术路线对比\n\n| 方法 | 奖励模型 | 参考模型 | 适用场景 |\n|------|:---:|:---:|------|\n| PPO | ✅ 需要 | ✅ 需要 | 复杂任务，效果最好 |\n| DPO | ❌ | ✅ 需要 | 简单对话对齐，工程简单 |\n| GRPO | ❌ | ✅ 需要 | 推理任务，DeepSeek 验证有效 |\n\n## 核心公式\n\n### DPO 损失\n\n$$\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}\\left[\\log\\sigma\\left(\\beta\\log\\frac{\\pi_\\theta(y_w|x)}{\\pi_{\\text{ref}}(y_w|x)} - \\beta\\log\\frac{\\pi_\\theta(y_l|x)}{\\pi_{\\text{ref}}(y_l|x)}\\right)\\right]$$\n\n### PPO Clip 目标\n\n$$\\mathcal{L}_{\\text{PPO}} = -\\mathbb{E}\\left[\\min\\left(r_t A_t,\\ \\text{clip}(r_t, 1-\\varepsilon, 1+\\varepsilon)A_t\\right)\\right]$$\n\n## 刷题重点\n\n- PPO Clip：理解 clip 的意义——限制更新步长，防止策略崩溃\n- GRPO：不需要 value function，用组内相对奖励替代 advantage\n",
+          "order": 6,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000jp0bxj5xnx7ad",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第八阶段：现代 LLM 架构创新",
+          "content": "## 目标\n\n精读 LLaMA/Qwen/DeepSeek 系列引入的架构创新，这些是近 3 年最重要的技术突破。\n\n## 刷题清单\n\n### 位置编码进阶\n\n- [NTK-aware RoPE Scaling](/problems/ntk-rope#easy) 🟢 简单 — 长上下文外推，YaRN/LongRoPE 基础\n- [2D 旋转位置编码](/problems/rotary-2d#hard) 🔴 困难 — ViT/多模态场景的 2D RoPE\n\n### 注意力架构优化\n\n- [Differential Attention](/problems/diff-attention#hard) 🔴 困难 — Microsoft 提出，双头相减抵消噪声\n- [Multi-Head Latent Attention (MLA)](/problems/mla#hard) 🔴 困难 — DeepSeek-V2 核心，KV Cache 压缩\n- [Paged Attention](/problems/paged-attention#hard) 🔴 困难 — vLLM 核心，分页管理 KV Cache\n\n### MoE 架构\n\n- [Mixture of Experts (MoE)](/problems/moe#hard) 🔴 困难 — Qwen-3/DeepSeek-V3 基础架构\n\n### 序列模型\n\n- [Mamba SSM Step](/problems/mamba-ssm#hard) 🔴 困难 — 线性复杂度序列模型，替代 Attention 的挑战者\n\n## 架构演进时间线\n\n```\nGPT-2 Block（标准 Transformer）\n    ↓\nRoPE（LLaMA-1）+ GQA（LLaMA-2）\n    ↓\nMLA（DeepSeek-V2，KV Cache 大幅压缩）\n    ↓\nMoE + FP8 训练（DeepSeek-V3）\n    ↓\n思考链 + GRPO（DeepSeek-R1）\n```\n\n## 刷题重点\n\n- **MLA 核心**：将 KV 压缩到低维潜空间 $c_{KV}$，推理时动态解压，显存减少 5-13×\n- **Paged Attention**：类比操作系统的虚拟内存，解决 KV Cache 碎片化\n- **MoE 路由**：Top-K 路由 + 负载均衡 Loss，防止 expert collapse\n",
+          "order": 7,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000kp0bxiykvpjgx",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第九阶段：采样与推理加速",
+          "content": "## 目标\n\n掌握 LLM 推理阶段的核心技术：从解码策略到量化加速，这是工程面试的高频考点。\n\n## 刷题清单\n\n### 解码策略（必刷）\n\n- [Temperature Scaling](/problems/temperature-scaling#easy) 🟢 简单 — 控制生成多样性，temperature=0 退化为贪婪\n- [Top-k / Top-p Sampling](/problems/topk-sampling#medium) 🟡 中等 — 截断词表的采样策略\n- [Beam Search Decoding](/problems/beam-search#medium) 🟡 中等 — 保留 k 个最优序列，翻译任务常用\n\n### 推理加速（进阶）\n\n- [KV Cache Attention](/problems/kv-cache#hard) 🔴 困难 — 自回归推理必备，理解 cache 的 append 逻辑\n- [Speculative Decoding](/problems/speculative-decoding#hard) 🔴 困难 — 小模型草稿 + 大模型验证，加速推理\n- [INT8 Quantized Linear](/problems/int8-quantization#hard) 🔴 困难 — 量化推理，显存减半\n\n### RAG 相关\n\n- [向量检索打分（RAG）](/problems/retrieval-scoring#easy) 🟢 简单 — 余弦相似度 Top-K 检索，RAG 基础\n\n### 分词\n\n- [Byte-Pair Encoding (BPE)](/problems/bpe#hard) 🔴 困难 — GPT/LLaMA tokenizer 算法，自底向上合并\n\n## 刷题重点\n\n- **KV Cache**：理解为什么推理时可以复用，训练时不能（因果 mask 让每步 K,V 不变）\n- **Speculative Decoding**：接受条件 $u < p(x) / q(x)$，用拒绝采样保证分布正确性\n- **Temperature**：temperature → 0 变贪婪，temperature → ∞ 变均匀分布\n",
+          "order": 8,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000lp0bx1zjv4osf",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "第十阶段：多模态关键算法",
+          "content": "## 目标\n\n掌握视觉-语言模型的核心对齐技术，从 CLIP 对比学习到扩散模型，理解多模态 LLM 的技术基础。\n\n## 刷题清单\n\n### 图文对齐（必刷）\n\n- [CLIP 对比学习损失](/problems/clip-loss#medium) 🟡 中等 — 多模态对齐的奠基之作，对称 CE 损失\n- [图文匹配打分](/problems/image-text-matching#easy) 🟢 简单 — cosine similarity + sigmoid，最简单的对齐\n- [跨模态注意力](/problems/cross-modal-attention#medium) 🟡 中等 — 视觉 token 作 K/V，文本 token 作 Q\n\n### 视觉编码\n\n- [ViT Patch Embedding](/problems/vit-patch#medium) 🟡 中等 — 图像分块为 token，多模态输入基础\n- [Swin Patch Merging](/problems/patch-merging#easy) 🟢 简单 — 层级视觉特征，Swin Transformer 关键操作\n\n### 扩散模型\n\n- [Diffusion Noise Schedules](/problems/noise-schedule#easy) 🟢 简单 — DDPM 噪声调度，linear/cosine schedule\n- [DDIM Sampling Step](/problems/ddim-step#medium) 🟡 中等 — 确定性采样，加速扩散模型推理\n- [Flow Matching Loss](/problems/flow-matching#easy) 🟢 简单 — 比 DDPM 更简单的生成框架，Flux 使用\n\n## 核心算法：CLIP\n\n$$\\mathcal{L} = -\\frac{1}{N}\\sum_{i=1}^{N}\\left[\\log\\frac{e^{s_{ii}/\\tau}}{\\sum_j e^{s_{ij}/\\tau}} + \\log\\frac{e^{s_{ii}/\\tau}}{\\sum_j e^{s_{ji}/\\tau}}\\right]$$\n\n对角线元素 $s_{ii}$ 是图文配对的正样本，其余是负样本。$\\tau$ 是可学习温度参数。\n\n## 刷题重点\n\n- CLIP Loss 是**双向对称**的：图到文 + 文到图，两个方向都要算\n- ViT Patch Embedding：`patch_size=16` 时 224×224 图片变成 196 个 token\n- Flow Matching：条件向量场 $v_t = x_1 - x_0$，比 score matching 更简单直接\n",
+          "order": 9,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        },
+        {
+          "id": "cmo5mv2r4000mp0bx1wlp3j1e",
+          "pathId": "cmo5mv2r4000bp0bxolw7maer",
+          "title": "🏆 进阶挑战：分布式与系统级优化",
+          "content": "## 目标\n\n面向 LLM Infra 方向的进阶题目，考察系统级理解与工程能力。面试大厂 LLM 基础设施岗必备。\n\n## 刷题清单\n\n- [Ring Attention](/problems/ring-attention#hard) 🔴 困难 — 序列并行，多设备分布式注意力计算\n- [Tensor Parallel MLP](/problems/tensor-parallel#hard) 🔴 困难 — 列并行 + 行并行，Megatron-LM 核心\n- [FSDP Training Step](/problems/fsdp-step#hard) 🔴 困难 — 全参数分片训练，PyTorch FSDP 原理\n- [Linear Self-Attention](/problems/linear-attention#hard) 🔴 困难 — O(N) 复杂度注意力，核函数近似\n- [MCTS for Reasoning](/problems/mcts-search) 🔴 困难 — 蒙特卡洛树搜索，o1/R1 推理扩展基础\n\n## 分布式训练体系\n\n```\n数据并行（DDP/FSDP）\n    + 张量并行（Tensor Parallel）\n    + 流水线并行（Pipeline Parallel）\n    = 3D 并行（Megatron-LM/DeepSpeed）\n```\n\n| 方法 | 分片维度 | 适用场景 |\n|------|------|------|\n| DDP | 无（全副本） | 小模型，多机多卡 |\n| FSDP | 参数+梯度+优化器 | 单机 OOM，大模型 |\n| Tensor Parallel | 权重矩阵 | 超大模型，layer 内并行 |\n| Ring Attention | 序列长度 | 超长上下文 |\n\n## 刷题重点\n\n- Ring Attention：每个设备持有部分 Q，轮流 all-gather K/V，通信计算重叠\n- Tensor Parallel MLP：列并行切 W1/Wgate，行并行切 W2，两次 all-reduce\n- FSDP：前向时 all-gather，后向时 reduce-scatter，参数不在单卡完整存在\n",
+          "order": 10,
+          "createdAt": "2026-04-19T10:38:38.512Z"
+        }
+      ]
+    },
+    {
+      "id": "cmo5mv2qv0000p0bxmcubwlrr",
+      "title": "大模型零基础入门指南",
+      "description": "从机器学习基础出发，逐步深入 Transformer、预训练、微调、RLHF、多模态等核心技术，系统掌握大语言模型全栈知识体系。适合有一定编程基础、希望系统学习 LLM 的初学者。",
+      "createdAt": "2026-04-19T10:38:38.504Z",
+      "updatedAt": "2026-04-19T10:38:38.504Z",
+      "steps": [
+        {
+          "id": "cmo5mv2qv0001p0bxpdrxmj7f",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第一阶段：机器学习与编程基础",
+          "content": "## 目标\n\n打牢数学与编程地基，理解监督学习、反向传播等核心概念，熟练使用 PyTorch。\n\n## 学习资源\n\n### 视频课程\n\n| 资源 | 说明 |\n|------|------|\n| [吴恩达机器学习（中英字幕）](https://www.coursera.org/specializations/machine-learning-introduction) | 机器学习入门经典，覆盖线性回归、神经网络、正则化等基础 |\n| [李宏毅机器学习](https://speech.ee.ntu.edu.tw/~hylee/ml/2023-spring.php) | 中文讲解，深入浅出，含丰富实例 |\n\n### 框架学习\n\n| 资源 | 说明 |\n|------|------|\n| [PyTorch 官方中文教程](https://pytorch123.com/) | 官方文档中文版，从张量操作到自动求导全面覆盖 |\n\n## 学习重点\n\n- 线性代数、概率论基础\n- 梯度下降与反向传播原理\n- PyTorch 张量操作、`nn.Module`、`DataLoader`、训练循环\n- 过拟合、正则化、Dropout 的实际含义\n\n## 完成标志\n\n能用 PyTorch 从零实现一个图像分类器（MLP 或 CNN），并理解每一行代码的含义。",
+          "order": 0,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0002p0bxl4sxa1qw",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第二阶段：Attention 机制与 Transformer",
+          "content": "## 目标\n\n深入理解 Self-Attention 和 Transformer 架构，这是所有现代大模型的基础。\n\n## 学习资源\n\n### 论文\n\n| 资源 | 说明 |\n|------|------|\n| [《Attention Is All You Need》](https://arxiv.org/abs/1706.03762) | Transformer 原始论文，必读 |\n\n### 视频 & 文章\n\n| 资源 | 说明 |\n|------|------|\n| [Transformer 论文逐段精读 - 李沐](https://www.bilibili.com/video/BV1pu411o7BE) | 逐段解析原始论文，适合精读 |\n| [动图轻松理解 Self-Attention（知乎）](https://zhuanlan.zhihu.com/p/410776234) | 可视化动图，直觉理解注意力机制 |\n\n### 代码复现\n\n| 资源 | 说明 |\n|------|------|\n| [attention-is-all-you-need-pytorch](https://github.com/jadore801120/attention-is-all-you-need-pytorch) | 完整 PyTorch 复现，配合论文阅读 |\n\n## Transformer 各模块逐一学习\n\n按以下顺序逐模块精读 HuggingFace transformers 源码：\n\n1. **分词与 Tokenizer** — BPE、WordPiece 算法原理\n2. **词嵌入（Embedding）** — 词表映射到向量空间\n3. **位置编码** — 正弦编码 vs 可学习编码 vs RoPE\n4. **注意力机制** — Q/K/V 计算、多头拆分、缩放点积\n5. **前馈网络（FFN）** — 两层 MLP + 激活函数\n6. **掩码（Mask）** — 填充掩码 vs 因果掩码\n7. **归一化（LayerNorm/RMSNorm）** — 稳定训练的关键\n8. **解码技术** — 贪婪解码、Beam Search、采样策略\n\n## 完成标志\n\n能徒手写出 Multi-Head Attention 前向传播，并解释为什么要除以 √d_k。",
+          "order": 1,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0003p0bxx0kaft18",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第三阶段：BERT 分支模型（编码器）",
+          "content": "## 目标\n\n理解自编码语言模型的预训练范式，掌握 BERT 系列及现代嵌入模型的原理与实践。\n\n## 学习资源\n\n### 论文\n\n| 资源 | 说明 |\n|------|------|\n| [《BERT: Pre-training of Deep Bidirectional Transformers》](https://arxiv.org/abs/1810.04805) | BERT 原始论文，MLM + NSP 预训练任务 |\n| [《Sentence-BERT》](https://arxiv.org/abs/1908.10084) | 句子嵌入的开创性工作 |\n\n### 文章\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：自回归和自编码语言模型详解（琦琦）](https://zhuanlan.zhihu.com/) | 深入对比 GPT 与 BERT 的根本区别 |\n\n### 现代嵌入模型\n\n- **GTE**（General Text Embeddings）— 阿里通义，多语言强效嵌入\n- **BGE**（BAAI General Embedding）— 北京智源，中英文 SOTA\n\n### 实践\n\n| 任务 | 资源 |\n|------|------|\n| Token 分类（NER） | [HuggingFace NLP 课程 - Token 分类](https://huggingface.co/learn/nlp-course/chapter7/2) |\n| 微调 MLM | [HuggingFace NLP 课程 - 微调掩码语言模型](https://huggingface.co/learn/nlp-course/chapter7/3) |\n\n## 完成标志\n\n能用 HuggingFace 微调一个 BERT 模型完成文本分类任务，理解 `[CLS]` token 的作用。",
+          "order": 2,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0004p0bx8780jaka",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第四阶段：GPT 分支模型（解码器）",
+          "content": "## 目标\n\n理解自回归语言模型的生成原理，从 GPT-2 到现代 LLM 的架构演进。\n\n## 学习资源\n\n### 文章\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：GPT 家族和 BERT 底层区别（琦琦）](https://zhuanlan.zhihu.com/) | 自回归 vs 自编码，清晰对比两大范式 |\n\n### 代码阅读\n\n| 资源 | 说明 |\n|------|------|\n| [GPT-2 模型结构（HuggingFace transformers）](https://github.com/huggingface/transformers/blob/main/src/transformers/models/gpt2/modeling_gpt2.py) | 阅读真实生产代码，理解 CausalLM 实现细节 |\n\n### 实践\n\n| 任务 | 资源 |\n|------|------|\n| 从头训练因果语言模型 | [HuggingFace NLP 课程 - 训练因果语言模型](https://huggingface.co/learn/nlp-course/chapter7/6) |\n\n## 关键概念\n\n- **因果注意力掩码** — 为什么训练时可以并行、推理时只能逐 token\n- **KV Cache** — 推理加速的核心技巧\n- **困惑度（Perplexity）** — 语言模型的标准评价指标\n- **Temperature / Top-k / Top-p** — 控制生成多样性\n\n## 完成标志\n\n能解释 GPT-2 的 forward 函数每一步在做什么，并训练一个小型语言模型生成文本。",
+          "order": 3,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0005p0bxs8gsh6jl",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第五阶段：大模型预训练与高效微调",
+          "content": "## 目标\n\n理解工业级 LLM 的训练流程，掌握 LoRA 等参数高效微调技术，能上手微调开源模型。\n\n## 学习资源\n\n### 预训练\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：LLM PreTraining from scratch（赵 Zhijian）](https://zhuanlan.zhihu.com/) | 从数据清洗到 checkpoint 保存的完整预训练流程 |\n\n### 高效微调\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：大模型微调方法总结（YBH）](https://zhuanlan.zhihu.com/) | LoRA、Adapter、Prefix-tuning、P-tuning、Prompt-tuning 系统对比 |\n\n### 微调框架\n\n| 框架 | 说明 |\n|------|------|\n| [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory) | 一站式微调框架，支持百余模型，WebUI 操作 |\n| [HuggingFace TRL](https://github.com/huggingface/trl) | 官方 RLHF 训练库，支持 PPO、DPO、GRPO |\n\n## LoRA 原理（重点）\n\n$$W' = W + \\Delta W = W + BA$$\n\n其中 $B \\in \\mathbb{R}^{d \\times r}$，$A \\in \\mathbb{R}^{r \\times k}$，秩 $r \\ll \\min(d, k)$\n\n- 只训练 A 和 B，冻结原始权重 W\n- 参数量从 O(dk) 降到 O(r(d+k))\n- 推理时合并：$W' = W + BA$，无额外延迟\n\n## 完成标志\n\n用 LLaMA-Factory 对 Qwen 系列模型做指令微调，能在自定义数据集上成功运行。",
+          "order": 4,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0006p0bxumo0nqel",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第六阶段：大模型强化学习（RLHF）",
+          "content": "## 目标\n\n理解让 LLM 与人类偏好对齐的技术路线，从 PPO 到 DPO 到最新的 GRPO。\n\n## 学习资源\n\n### 核心论文\n\n| 论文 | 说明 |\n|------|------|\n| [PPO：《Proximal Policy Optimization Algorithms》](https://arxiv.org/abs/1707.06347) | 强化学习核心算法，RLHF 的基础 |\n| [RLHF：《Deep Reinforcement Learning from Human Preferences》](https://arxiv.org/abs/1706.03741) | 将人类反馈引入 RL 的开创性工作 |\n| [DPO：《Direct Preference Optimization》](https://arxiv.org/abs/2305.18290) | 无需奖励模型的偏好对齐，简洁优雅 |\n\n### 深度解析\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：图解 PPO 原理与源码解读（猛猿）](https://zhuanlan.zhihu.com/) | 图文并茂讲透 PPO，含代码逐行解读 |\n| [知乎：DeepSeek 的 GRPO 算法（AIQL）](https://zhuanlan.zhihu.com/) | GRPO 原理详解，DeepSeek-R1 的对齐方案 |\n\n## 技术路线对比\n\n| 方法 | 是否需要奖励模型 | 特点 |\n|------|------|------|\n| PPO | ✅ | 稳定但复杂，需要 4 个模型同时运行 |\n| DPO | ❌ | 简单高效，直接从偏好数据学习 |\n| GRPO | ❌（组相对） | DeepSeek 提出，适合推理任务 |\n\n## 完成标志\n\n理解 PPO 的 clip 目标函数的作用，能解释 DPO 如何将偏好对齐转化为分类问题。",
+          "order": 5,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0007p0bxaypcqplc",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第七阶段：主流大模型架构精读",
+          "content": "## 目标\n\n精读各代主流 LLM 的技术报告，追踪架构演进脉络，理解每次升级的技术动因。\n\n## LLaMA 系列\n\n| 版本 | 关键创新 |\n|------|------|\n| LLaMA-1 | 开源基座模型，RoPE 位置编码，RMSNorm |\n| LLaMA-2 | GQA（分组查询注意力），更长上下文 |\n| LLaMA-3 | 更大词表（128k），GQA 全面使用，instruct 版本 |\n| LLaMA-3.x | 多模态能力，工具调用优化 |\n\n## Qwen 系列（推荐重点学习）\n\n| 版本 | 关键创新 |\n|------|------|\n| Qwen-1 | 中英双语强效，SwiGLU FFN |\n| Qwen-2 | 更大词表，YaRN 长上下文扩展 |\n| Qwen-3 | Thinking 模式，MoE 架构（Qwen-3-MoE） |\n\n## DeepSeek 系列（架构创新最密集）\n\n| 版本 | 关键创新 |\n|------|------|\n| DeepSeek-V1 | 基础 Dense 模型 |\n| DeepSeek-MoE | 细粒度专家 + 共享专家设计 |\n| DeepSeek-V2 | MLA（多头潜在注意力），KV 缓存压缩 |\n| DeepSeek-V3 | FP8 训练，MoE 负载均衡 Loss-Free |\n\n## GPT 系列（理解 Scaling Law）\n\n| 版本 | 关键里程碑 |\n|------|------|\n| GPT-1 | 预训练 + 微调范式确立 |\n| GPT-2 | Zero-shot 能力涌现 |\n| GPT-3 | In-Context Learning，175B 参数 |\n\n## 推荐阅读方式\n\n先读论文 Abstract + Introduction + 架构图，再结合 HuggingFace 对应模型的 `modeling_*.py` 源码。\n\n## 完成标志\n\n能画出 LLaMA-3 与 DeepSeek-V2 的架构差异图，解释 GQA 和 MLA 各自的优缺点。",
+          "order": 6,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0008p0bx5j74cthr",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第八阶段：大模型应用搭建（RAG & Agent）",
+          "content": "## 目标\n\n掌握 RAG 与 Agent 两大工程范式，能独立搭建基于私有知识库的问答系统。\n\n## RAG（检索增强生成）\n\n### 课程\n\n| 资源 | 说明 |\n|------|------|\n| [RAG From Scratch（视频课）](https://www.youtube.com/playlist?list=PLfaIDFEXuae2LXbO1_PKyVJiQ23ZztA0x) | LangChain 官方团队出品，从原理到实现 |\n\n### 文章\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：最全大模型 RAG 技术概览](https://zhuanlan.zhihu.com/) | 系统梳理 RAG 技术栈 |\n| [读懂 RAG：5步流程和12个优化策略](https://zhuanlan.zhihu.com/) | 实战导向，涵盖分块策略、向量检索、重排序 |\n\n### 代码实践\n\n| 资源 | 说明 |\n|------|------|\n| [ModelScope RAG 实践：LlamaIndex + Qwen1.5](https://modelscope.cn/) | 端到端搭建本地知识库问答机器人 |\n\n### GraphRAG\n\n| 资源 | 说明 |\n|------|------|\n| [《From Local to Global: A GraphRAG Approach》](https://arxiv.org/abs/2404.16130) | 微软提出，用知识图谱增强 RAG 的全局理解 |\n\n## Agent\n\n### 框架选型\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：适合落地的 Agent 框架推荐（悦木 Ivy）](https://zhuanlan.zhihu.com/) | 对比 LangGraph、CrewAI、AutoGen 等主流框架 |\n| [AgenticRAG-Survey（GitHub）](https://github.com/asinghcsu/AgenticRAG-Survey) | Agentic RAG 代码实践集合 |\n\n## RAG 核心流程\n\n```\n用户问题 → 向量化 → 检索 Top-K 文档 → 重排序 → Prompt 拼接 → LLM 生成\n```\n\n## 完成标志\n\n搭建一个基于 LlamaIndex/LangChain 的本地知识库问答系统，支持 PDF 上传、向量检索、流式输出。",
+          "order": 7,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv0009p0bx9h1jv1tc",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第九阶段：LLM 推理与训练优化（Infra）",
+          "content": "## 目标\n\n理解大模型训练和推理的工程优化技术，为从事 LLM 系统工作打下基础。\n\n## 学习资源\n\n### 综述文章\n\n| 资源 | 说明 |\n|------|------|\n| [知乎：LLM 推理优化技术纵览（紫气东来）](https://zhuanlan.zhihu.com/) | 全面覆盖 KV Cache、Continuous Batching、量化等 |\n| [知乎：大模型训练工程优化（手抓饼熊）](https://zhuanlan.zhihu.com/) | 混合精度、梯度累积、分布式训练系统梳理 |\n\n### 推荐论文\n\n| 论文 | 说明 |\n|------|------|\n| [Challenges and Applications of LLMs](https://arxiv.org/abs/2307.10169) | 大模型挑战与应用全景综述 |\n| [Beyond Efficiency: Resource-Efficient LLMs Survey](https://arxiv.org/abs/2401.00625) | 量化、剪枝、蒸馏等高效化方法 |\n| [Towards Efficient Generative LLM Serving](https://arxiv.org/abs/2312.15234) | 推理系统优化：算法到系统的全链路 |\n\n### CUDA 实践\n\n| 资源 | 说明 |\n|------|------|\n| [CUDA-Learn-Notes](https://github.com/DefTruth/CUDA-Learn-Notes) | CUDA 基础入门，含丰富示例 |\n| [NN-CUDA-Example](https://github.com/godweiyang/NN-CUDA-Example) | 神经网络算子 CUDA 实现示例 |\n| [cuda_learning](https://github.com/ifromeast/cuda_learning) | CUDA 性能分析与 Profiling |\n| [CUDA_gemm](https://github.com/Cjkkkk/CUDA_gemm) | GPU 矩阵乘法优化实践 |\n\n### Flash Attention & 推理调度\n\n| 资源 | 说明 |\n|------|------|\n| [Flash Attention（Triton 中文文档）](https://triton-lang.org/) | Flash Attention v1/v2 Triton 实现 |\n| [Orca 推理调度复现](https://github.com/hyuenmin-choi/Orca_reproduce.code) | Continuous Batching 核心思想复现 |\n\n## 关键技术点\n\n- **KV Cache** — 推理加速核心，理解内存占用和生命周期\n- **Continuous Batching** — Orca 调度，提升 GPU 利用率\n- **量化（INT8/INT4/FP8）** — 显存压缩与精度权衡\n- **张量并行 / 流水线并行** — 多 GPU 训练分布策略\n\n## 完成标志\n\n能解释 Flash Attention 的 IO 复杂度优化原理，理解 PagedAttention 如何管理 KV Cache 碎片。",
+          "order": 8,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        },
+        {
+          "id": "cmo5mv2qv000ap0bxxqpvqve5",
+          "pathId": "cmo5mv2qv0000p0bxmcubwlrr",
+          "title": "第十阶段：多模态大模型",
+          "content": "## 目标\n\n理解视觉语言模型的发展脉络，掌握图文对齐与多模态微调技术。\n\n## 学习资源\n\n### 课程\n\n| 资源 | 说明 |\n|------|------|\n| [卡内基梅隆大学：多模态机器学习](https://cmu-multicomp-lab.github.io/mmml-course/fall2022/) | 系统介绍多模态学习理论，CMU 顶级课程 |\n\n### 多模态发展四阶段\n\n| 阶段 | 代表模型 | 核心思想 |\n|------|------|------|\n| 跨模态对齐 | CLIP、VLMo | 对比学习对齐图文空间 |\n| LLM 能力为主 | Frozen、Flamingo、BLIP-2 | 冻结视觉编码器，用 Q-Former 桥接 |\n| MLP 即可对齐 | LLaVA、MiniGPT-4 | 简单投影层连接视觉与语言 |\n| 视觉编码器很重要 | DeepSeek-VL、Qwen2.5-VL | 强视觉编码器 + 动态分辨率 |\n\n### 综述论文\n\n| 资源 | 说明 |\n|------|------|\n| [A Comprehensive Review of Multimodal LLMs](https://arxiv.org/abs/2408.01319) | 覆盖图像/视频/音频多模态任务的全面综述 |\n| [Awesome-Multimodal-LLMs（GitHub）](https://github.com/BradyFU/Awesome-Multimodal-Large-Language-Models) | 多模态论文列表，持续更新 |\n\n### 代码实践\n\n| 资源 | 说明 |\n|------|------|\n| [Qwen2-VL 微调](https://github.com/Zeyi-Lin/LLM-Finetune) | 视觉语言模型微调实战 |\n| [多模态数据合成](https://github.com/lemon-little/BetterSynth) | 多模态训练数据生成工具 |\n\n## CLIP 核心原理\n\n$$\\mathcal{L} = -\\frac{1}{N}\\sum_{i=1}^{N}\\left[\\log\\frac{e^{s_{ii}/\\tau}}{\\sum_j e^{s_{ij}/\\tau}} + \\log\\frac{e^{s_{ii}/\\tau}}{\\sum_j e^{s_{ji}/\\tau}}\\right]$$\n\n图文对比学习，对角线为正样本，其余为负样本。\n\n## 完成标志\n\n能解释 LLaVA 的训练两阶段（特征对齐 + 指令微调），并成功微调 Qwen2-VL 完成图片问答任务。",
+          "order": 9,
+          "createdAt": "2026-04-19T10:38:38.504Z"
+        }
+      ]
+    }
+  ]
+}

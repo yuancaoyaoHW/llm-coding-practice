@@ -1,0 +1,505 @@
+{
+  "source": "https://llmforge.cn/api/papers",
+  "count": 20,
+  "papers": [
+    {
+      "id": "cmp2xrdah00q7mm0713brbys8",
+      "arxivId": "2605.10936v1",
+      "title": "Personal Visual Context Learning in Large Multimodal Models",
+      "titleZh": "大型多模态模型中的个人视觉上下文学习",
+      "tldr": "本文提出个人视觉上下文学习任务及配套基准，通过 Agentic Context Bank 方法提升 LMMs 在个性化视觉推理上的表现。",
+      "authors": [
+        "Zihui Xue",
+        "Ami Baid",
+        "Sangho Kim",
+        "Mi Luo",
+        "Kristen Grauman"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "publishedAt": "2026-05-11T17:59:17.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "As wearable devices like smart glasses integrate Large Multimodal Models (LMMs) into the continuous first-person visual streams of individual users, the evolution of these models into true personal assistants hinges on visual personalization: the ability to reason over visual inf"
+    },
+    {
+      "id": "cmp2xrdcr00q8mm07p8qhrr31",
+      "arxivId": "2605.10934v1",
+      "title": "Variational Inference for Lévy Process-Driven SDEs via Neural Tilting",
+      "titleZh": "基于神经倾斜的 Lévy 过程驱动 SDE 的变分推断",
+      "tldr": "提出基于神经指数倾斜的变分推断框架，用于 Lévy 驱动的 SDE，在保持跳跃结构的同时实现可扩展贝叶斯推断。",
+      "authors": [
+        "Yaman Kindap",
+        "Manfred Opper",
+        "Benjamin Dupuis",
+        "Umut Simsekli",
+        "Tolga Birdal"
+      ],
+      "primaryCategory": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI",
+        "cs.CV",
+        "cs.RO",
+        "stat.ML"
+      ],
+      "publishedAt": "2026-05-11T17:58:45.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Modelling extreme events and heavy-tailed phenomena is central to building reliable predictive systems in domains such as finance, climate science, and safety-critical AI. While Lévy processes provide a natural mathematical framework for capturing jumps and heavy tails, Bayesian "
+    },
+    {
+      "id": "cmp2xrdcx00qamm076vz721gm",
+      "arxivId": "2605.10931v1",
+      "title": "Quantifying Concentration Phenomena of Mean-Field Transformers in the Low-Temperature Regime",
+      "titleZh": "低温度regime下平均场Transformer的集中现象量化",
+      "tldr": "严格证明了低温度下平均场Transformer的token分布会迅速集中并保持亚稳态，建立了Wasserstein距离的收敛速率估计。",
+      "authors": [
+        "Albert Alcalde",
+        "Leon Bungert",
+        "Konstantin Riedl",
+        "Tim Roith"
+      ],
+      "primaryCategory": "math.AP",
+      "categories": [
+        "math.AP",
+        "cs.LG",
+        "math.DS"
+      ],
+      "publishedAt": "2026-05-11T17:58:14.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Transformers with self-attention modules as their core components have become an integral architecture in modern large language and foundation models. In this paper, we study the evolution of tokens in deep encoder-only transformers at inference time which is described in the lar"
+    },
+    {
+      "id": "cmp2xrdd800qemm07k9srfror",
+      "arxivId": "2605.10916v1",
+      "title": "Confidence-Guided Diffusion Augmentation for Enhanced Bangla Compound Character Recognition",
+      "titleZh": "置信度引导的扩散增强用于增强孟加拉文复合字符识别",
+      "tldr": "提出置信度引导的扩散增强框架，利用分类器过滤合成高质量复合字符样本，在 AIBangla 数据集上达到 89.2% 准确率。",
+      "authors": [
+        "Md. Sultan Al Rayhan",
+        "Maheen Islam"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "publishedAt": "2026-05-11T17:51:46.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Recognition of handwritten Bangla compound characters remains a challenging problem due to complex character structures, large intra-class variation, and limited availability of high-quality annotated data. Existing Bangla handwritten character recognition systems often struggle "
+    },
+    {
+      "id": "cmp2xrddc00qgmm071uqfz9iu",
+      "arxivId": "2605.10912v1",
+      "title": "WildClawBench: A Benchmark for Real-World, Long-Horizon Agent Evaluation",
+      "titleZh": "WildClawBench：面向真实世界长时域Agent评估的基准测试",
+      "tldr": "WildClawBench通过60个真实Docker容器中的长时域任务，首次在原生运行时环境中系统性评估Agent能力，发现即使最强模型完成率也不足63%。",
+      "authors": [
+        "Shuangrui Ding",
+        "Xuanlang Dai",
+        "Long Xing",
+        "Shengyuan Ding",
+        "Ziyu Liu",
+        "Yang JingYi",
+        "Penghui Yang",
+        "Zhixiong Zhang",
+        "Xilin Wei",
+        "Xinyu Fang",
+        "Yubo Ma",
+        "Haodong Duan",
+        "Jing Shao",
+        "Jiaqi Wang",
+        "Dahua Lin",
+        "Kai Chen",
+        "Yuhang Zang"
+      ],
+      "primaryCategory": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "publishedAt": "2026-05-11T17:49:43.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Large language and vision-language models increasingly power agents that act on a user's behalf through command-line interface (CLI) harnesses. However, most agent benchmarks still rely on synthetic sandboxes, short-horizon tasks, mock-service APIs, and final-answer checks, leavi"
+    },
+    {
+      "id": "cmp2xrddf00qhmm07c2s5u78z",
+      "arxivId": "2605.10910v1",
+      "title": "Equivariant Reinforcement Learning for Clifford Quantum Circuit Synthesis",
+      "titleZh": "等变强化学习用于Clifford量子电路综合",
+      "tldr": "通过等变强化学习实现Clifford电路自动合成，单策略跨量子比特数扩展，6比特达99.2%最优率，30比特胜Qiskit基线。",
+      "authors": [
+        "Richie Yeung",
+        "Aleks Kissinger",
+        "Rob Cornish"
+      ],
+      "primaryCategory": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.LG"
+      ],
+      "publishedAt": "2026-05-11T17:49:28.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "We consider the problem of synthesizing Clifford quantum circuits for devices with all-to-all qubit connectivity. We approach this task as a reinforcement learning problem in which an agent learns to discover a sequence of elementary Clifford gates that reduces a given symplectic"
+    },
+    {
+      "id": "cmp2xrddk00qjmm07yaoqbn3s",
+      "arxivId": "2605.10907v1",
+      "title": "Engineering Robustness into Personal Agents with the AI Workflow Store",
+      "titleZh": "通过 AI 工作流存储为个人智能体注入鲁棒性",
+      "tldr": "论文提出用 AI 工作流存储整合严格软件工程流程，为即兴式 AI 智能体提供可靠、可复用的生产级工作流。",
+      "authors": [
+        "Roxana Geambasu",
+        "Mariana Raykova",
+        "Pierre Tholoniat",
+        "Trishita Tiwari",
+        "Lillian Tsai",
+        "Wen Zhang"
+      ],
+      "primaryCategory": "cs.CR",
+      "categories": [
+        "cs.CR",
+        "cs.AI"
+      ],
+      "publishedAt": "2026-05-11T17:46:33.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "The dominant paradigm for AI agents is an \"on-the-fly\" loop in which agents synthesize plans and execute actions within seconds or minutes in response to user prompts. We argue that this paradigm short-circuits disciplined software engineering (SE) processes -- iterative design, "
+    },
+    {
+      "id": "cmp2xrddo00qlmm070j4pibz4",
+      "arxivId": "2605.10903v1",
+      "title": "CapVector: Learning Transferable Capability Vectors in Parametric Space for Vision-Language-Action Models",
+      "titleZh": "CapVector：在参数空间中学习用于视觉-语言-动作模型的可迁移能力向量",
+      "tldr": "通过在参数空间解耦能力增强与任务拟合两个目标，将两套微调模型的参数差提取为可迁移能力向量，以极低计算开销实现辅助目标微调的效果。",
+      "authors": [
+        "Wenxuan Song",
+        "Han Zhao",
+        "Fuhao Li",
+        "Ziyang Zhou",
+        "Xi Wang",
+        "Jing Lyu",
+        "Pengxiang Ding",
+        "Yan Wang",
+        "Donglin Wang",
+        "Haoang Li"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "publishedAt": "2026-05-11T17:41:54.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "This paper proposes a novel approach to address the challenge that pretrained VLA models often fail to effectively improve performance and reduce adaptation costs during standard supervised finetuning (SFT). Some advanced finetuning methods with auxiliary training objectives can "
+    },
+    {
+      "id": "cmp2xrddr00qmmm07hzrtwsso",
+      "arxivId": "2605.10901v1",
+      "title": "Beyond Red-Teaming: Formal Guarantees of LLM Guardrail Classifiers",
+      "titleZh": "超越红队测试：大语言模型防护分类器的形式化保证",
+      "tldr": "通过将验证从离散输入空间转移到预激活空间，利用 sigmoid 单调性实现 O(d) 时间的形式化认证，发现即使表面指标优异的分类器仍存在可验证的安全漏洞。",
+      "authors": [
+        "Nikita Kezins",
+        "Urbas Ekka",
+        "Pascal Berrang",
+        "Luca Arnaboldi"
+      ],
+      "primaryCategory": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "publishedAt": "2026-05-11T17:41:38.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Guardrail Classifiers defend production language models against harmful behavior, but although results seem promising in testing, they provide no formal guarantees. Providing formal guarantees for such models is hard because \"harmful behavior\" has no natural specification in a di"
+    },
+    {
+      "id": "cmp2xrddv00qomm07ge5ght0g",
+      "arxivId": "2605.10896v1",
+      "title": "V4FinBench: Benchmarking Tabular Foundation Models, LLMs, and Standard Methods on Corporate Bankruptcy Prediction",
+      "titleZh": "V4FinBench：企业破产预测的表格基础模型、大语言模型与标准方法基准测试",
+      "tldr": "V4FinBench 提供百万级公司-年度数据用于破产预测基准测试，微调 TabPFN 在长期预测上匹配梯度提升，而 Llama-3-8B 表现较弱。",
+      "authors": [
+        "Marcin Kostrzewa",
+        "Sebastian Tomczak",
+        "Roman Furman",
+        "Anna Poberezhna",
+        "Michał Furgała",
+        "Oleksii Furman",
+        "Maciej Zięba"
+      ],
+      "primaryCategory": "cs.LG",
+      "categories": [
+        "cs.LG"
+      ],
+      "publishedAt": "2026-05-11T17:38:17.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Corporate bankruptcy prediction is a high-stakes financial task characterized by severe class imbalance and multi-horizon forecasting demands. Public datasets supporting it remain scarce and small: widely used free benchmarks contain between 6,000 and 80,000 company-year observat"
+    },
+    {
+      "id": "cmp2xrde500qsmm07ktt6qv93",
+      "arxivId": "2605.10888v1",
+      "title": "Shields to Guarantee Probabilistic Safety in MDPs",
+      "titleZh": "MDP 中保证概率安全的护盾",
+      "tldr": "提出概率安全护盾的形式化框架，证明了安全性与最大允许性不可兼得，并给出离线/在线构造方法。",
+      "authors": [
+        "Linus Heck",
+        "Filip Macák",
+        "Roman Andriushchenko",
+        "Milan Češka",
+        "Sebastian Junges"
+      ],
+      "primaryCategory": "cs.LO",
+      "categories": [
+        "cs.LO",
+        "cs.AI"
+      ],
+      "publishedAt": "2026-05-11T17:33:01.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Shielding is a prominent model-based technique to ensure safety of autonomous agents. Classical shielding aims to ensure that nothing bad ever happens and comes with strong guarantees about safety and maximal permissiveness. However, shielding systems for probabilistic safety, wh"
+    },
+    {
+      "id": "cmp2xrde700qtmm07qofqw6ad",
+      "arxivId": "2605.10887v1",
+      "title": "Count Anything at Any Granularity",
+      "titleZh": "任意粒度的通用计数",
+      "tldr": "提出多粒度计数新范式与KubriCount数据集，训练HieraCount模型在任意语义粒度下实现鲁棒通用计数。",
+      "authors": [
+        "Chang Liu",
+        "Haoning Wu",
+        "Weidi Xie"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV"
+      ],
+      "publishedAt": "2026-05-11T17:32:37.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Open-world object counting remains brittle: despite rapid advances in vision-language models (VLMs), reliably counting the objects a user intends is far from solved. We argue that a central reason is that counting granularity is left implicit; users may refer to a specific identi"
+    },
+    {
+      "id": "cmp2xrde900qumm07cgczgerz",
+      "arxivId": "2605.10886v1",
+      "title": "LoKA: Low-precision Kernel Applications for Recommendation Models At Scale",
+      "titleZh": "LoKA：大规模推荐模型的低精度核应用",
+      "tldr": "LoKA通过Probe（统计分析）、Mods（模型适配）、Dispatch（核调度）三组件协同，使FP8低精度运算在推荐模型训练中实用可行。",
+      "authors": [
+        "Liang Luo",
+        "Yinbin Ma",
+        "Quanyu Zhu",
+        "Vasiliy Kuznetsov",
+        "Yuxin Chen",
+        "Jian Jiao",
+        "Jiecao Yu",
+        "Buyun Zhang",
+        "Tongyi Tang",
+        "Xiaohan Wei",
+        "Yanli Zhao",
+        "Zeliang Chen",
+        "Yuchen Hao",
+        "Venkatesh Ranganathan",
+        "Sandeep Parab",
+        "Yantao Yao",
+        "Maxim Naumov",
+        "Chunzhi Yang",
+        "Shen Li",
+        "Ellie Wen",
+        "Wenlin Chen",
+        "Santanu Kolay",
+        "Chunqiang Tang"
+      ],
+      "primaryCategory": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.AI"
+      ],
+      "publishedAt": "2026-05-11T17:32:29.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Recent GPU generations deliver significantly higher FLOPs using lower-precision arithmetic, such as FP8. While successfully applied to large language models (LLMs), its adoption in large recommendation models (LRMs) has been limited. This is because LRMs are numerically sensitive"
+    },
+    {
+      "id": "cmp2xrdek00qzmm079tznok9h",
+      "arxivId": "2605.10875v1",
+      "title": "Compute Where it Counts: Self Optimizing Language Models",
+      "titleZh": "在需要的地方计算：自优化语言模型",
+      "tldr": "SOL 通过在冻结 LLM 上附加轻量策略网络，根据隐藏状态动态选择注意力稀疏、激活剪枝和量化位宽等效率动作，实现自适应计算预算分配。",
+      "authors": [
+        "Yash Akhauri",
+        "Mohamed S. Abdelfattah"
+      ],
+      "primaryCategory": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "cs.CL"
+      ],
+      "publishedAt": "2026-05-11T17:27:15.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Efficient LLM inference research has largely focused on reducing the cost of each decoding step (e.g., using quantization, pruning, or sparse attention), typically applying a uniform computation budget to every generated token. In practice, token difficulty varies widely, so stat"
+    },
+    {
+      "id": "cmp2xrden00r0mm07sqfogj8l",
+      "arxivId": "2605.10873v1",
+      "title": "CADBench: A Multimodal Benchmark for AI-Assisted CAD Program Generation",
+      "titleZh": "CADBench：AI 辅助 CAD 程序生成的多模态基准测试",
+      "tldr": "CADBench 通过统一评估框架和多模态基准，揭示专用 CAD 模型优于通用 VLM，但几何复杂度与模态转换仍是主要挑战。",
+      "authors": [
+        "Anna C. Doris",
+        "Jacob Thomas Sony",
+        "Ghadi Nehme",
+        "Era Syla",
+        "Amin Heyrani Nobari",
+        "Faez Ahmed"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "publishedAt": "2026-05-11T17:25:47.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Recovering editable CAD programs from images or 3D observations is central to AI-assisted design, but progress is difficult to measure because existing evaluations are fragmented across datasets, modalities, and metrics. We introduce CADBench, a unified benchmark for multimodal C"
+    },
+    {
+      "id": "cmp2xrdep00r1mm07pa4vlqy9",
+      "arxivId": "2605.10871v1",
+      "title": "Attractor-Vascular Coupling Theory: Formal Grounding and Empirical Validation for AAMI-Standard Cuffless Blood Pressure Estimation from Smartphone Photoplethysmography",
+      "titleZh": "吸引子-血管耦合理论：基于智能手机光电容积脉搏波描记法的 AAMI 标准无袖带血压估计的形式化基础与实证验证",
+      "tldr": "通过心脏吸引子几何与血管耦合的数学理论，用智能手机摄像头 PPG 信号实现 AAMI 标准级无袖带血压估计，SBP/DBP MAE 分别为 2.05/1.67 mmHg。",
+      "authors": [
+        "Timothy Oladunni",
+        "Farouk Ganiyu Adewumi"
+      ],
+      "primaryCategory": "physics.med-ph",
+      "categories": [
+        "physics.med-ph",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "publishedAt": "2026-05-11T17:24:42.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "This work proposes Attractor-Vascular Coupling Theory (AVCT), a mathematical framework showing that cardiac attractor geometry encodes blood pressure (BP) information sufficient for AAMI-standard estimation, and validates the theory through a calibrated cuffless BP model using ph"
+    },
+    {
+      "id": "cmp2xrdeu00r3mm07r4ga2vr8",
+      "arxivId": "2605.10867v1",
+      "title": "BEACON: A Multimodal Dataset for Learning Behavioral Fingerprints from Gameplay Data",
+      "titleZh": "BEACON：用于从游戏数据中学习行为指纹的多模态数据集",
+      "tldr": "BEACON 是首个大规模多模态电竞行为数据集，包含 430 GB 同步数据，可用于持续身份验证与行为指纹研究。",
+      "authors": [
+        "Ishpuneet Singh",
+        "Gursmeep Kaur",
+        "Uday Pratap Singh Atwal",
+        "Guramrit Singh",
+        "Gurjot Singh",
+        "Maninder Singh"
+      ],
+      "primaryCategory": "cs.CR",
+      "categories": [
+        "cs.CR",
+        "cs.AI",
+        "cs.CV",
+        "cs.LG",
+        "cs.NI"
+      ],
+      "publishedAt": "2026-05-11T17:17:02.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Continuous authentication in high-stakes digital environments requires datasets with fine-grained behavioral signals under realistic cognitive and motor demands. But current benchmarks are often limited by small scale, unimodal sensing or lack of synchronised environmental contex"
+    },
+    {
+      "id": "cmp2xrdez00r5mm076hgm4xox",
+      "arxivId": "2605.10863v1",
+      "title": "DGPO: Beyond Pairwise Preferences with Directional Consistent Groupwise Optimization",
+      "titleZh": "DGPO：超越成对偏好的方向一致性分组优化",
+      "tldr": "DGPO 通过分组层面多候选比较与边际似然优化，在保持推理多样性的同时实现方向一致性对齐。",
+      "authors": [
+        "Mengyi Deng",
+        "Zhiwei Li",
+        "Xin Li",
+        "Tingyu Zhu",
+        "Yulan Yuan",
+        "Zhijiang Guo",
+        "Wei Wang"
+      ],
+      "primaryCategory": "cs.CL",
+      "categories": [
+        "cs.CL"
+      ],
+      "publishedAt": "2026-05-11T17:10:44.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Although Large Language Models (LLMs) have made remarkable progress, current preference optimization methods still struggle to align directional consistency while preserving reasoning diversity. To address this limitation, we propose Directional-Groupwise Preference Optimization "
+    },
+    {
+      "id": "cmp2xrdf300r7mm07w2nzpyp9",
+      "arxivId": "2605.10859v1",
+      "title": "Masked Generative Transformer Is What You Need for Image Editing",
+      "titleZh": "掩码生成 Transformer：图像编辑所需的关键技术",
+      "tldr": "首个基于 MGT 的图像编辑框架，通过局部 token 预测避免编辑区域扩散，960M 参数实现 SOTA 相似度且提速 6 倍。",
+      "authors": [
+        "Wei Chow",
+        "Linfeng Li",
+        "Xian Sun",
+        "Lingdong Kong",
+        "Zefeng Li",
+        "Qi Xu",
+        "Hang Song",
+        "Tian Ye",
+        "Xian Wang",
+        "Jinbin Bai",
+        "Shilin Xu",
+        "Xiangtai Li",
+        "Junting Pan",
+        "Shaoteng Liu",
+        "Ran Zhou",
+        "Tianshu Yang",
+        "Songhua Liu"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "publishedAt": "2026-05-11T17:05:52.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Diffusion models dominate image editing, yet their global denoising mechanism entangles edited regions with surrounding context, causing modifications to propagate into areas that should remain intact. We propose a fundamentally different approach by leveraging Masked Generative "
+    },
+    {
+      "id": "cmp2xrdf600r8mm07n0q1ajk3",
+      "arxivId": "2605.10858v1",
+      "title": "Is Your Driving World Model an All-Around Player?",
+      "titleZh": "你的驾驶世界模型是全能选手吗？",
+      "tldr": "WorldLens 基准揭示现有驾驶世界模型无全能选手，并提供从像素到行为的多维评测体系。",
+      "authors": [
+        "Lingdong Kong",
+        "Ao Liang",
+        "Tianyi Yan",
+        "Hongsi Liu",
+        "Wesley Yang",
+        "Ziqi Huang",
+        "Xian Sun",
+        "Wei Yin",
+        "Jialong Zuo",
+        "Yixuan Hu",
+        "Dekai Zhu",
+        "Dongyue Lu",
+        "Youquan Liu",
+        "Guangfeng Jiang",
+        "Linfeng Li",
+        "Xiangtai Li",
+        "Long Zhuo",
+        "Lai Xing Ng",
+        "Benoit R. Cottereau",
+        "Changxin Gao",
+        "Liang Pan",
+        "Wei Tsang Ooi",
+        "Ziwei Liu"
+      ],
+      "primaryCategory": "cs.CV",
+      "categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "publishedAt": "2026-05-11T17:05:49.000Z",
+      "hasAnalysis": true,
+      "abstractPreview": "Today's driving world models can generate remarkably realistic dash-cam videos, yet no single model excels universally. Some generate photorealistic textures but violate basic physics; others maintain geometric consistency but fail when subjected to closed-loop planning. This dis"
+    }
+  ]
+}

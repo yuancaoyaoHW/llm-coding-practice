@@ -1,0 +1,6 @@
+{
+  "source": "https://llmforge.cn/api/posts/config",
+  "config": {
+    "discussionMode": "REVIEW_REQUIRED"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "source": "https://llmforge.cn/api/posts",
+  "count": 3,
+  "posts": [
+    {
+      "id": "cmpcy2y5b00c7p607uh3c51vm",
+      "title": "为什么最新的大模型普遍用RMSNorm？",
+      "content": "&gt; 面试官：基于transformer的大模型基本都会使用PreNorm，其中比较常见的两种是LayerNorm和RMSNorm，但是为什么LLaMA以来的大模型大多都使用RMSNorm呢？\n回答：原因至少包含以下四点：\n（1）从参数量来看RMSNorm的（可学习）参数量仅为LayerNorm的一半；\n（2）从计算量上来看RMSNorm更高效；\n（3）数值稳定性/梯度消失上看，RMSNorm梯度稳定并且缓解深层网络梯度消失问题；\n（4）模型表现上，RMSNorm的表现和LayerNorm相当；\n\n\n\n![](https://llmforge.cn/files/llmforge-uploads/posts/2026/05/8735662b280533f9.webp)\nRMSNorm通过均方根值缩放输入，保留原始均值信息，其公式是：\n\n$$y_i=\\frac{x_i}{\\operatorname{RMS}(x)} * \\gamma_i, \\quad \\text { where } \\quad \\operatorname{RMS}(x)=\\sqrt{\\epsilon+\\frac{1}{n} \\sum_{i=1}^n x_i^2}$$\n\n其中RMS是在最后一个维度(hidden_dim)上进行计算的。\n可训练参数为向量$$\\gamma$$。\n\n手撕代码实现如下：\n\n\n```\nimport torch\nimport torch.nn as nn\n\nclass RMSNorm(nn.Module):\n    \"\"\"Root-Mean-Square Normalization\"\"\"\n    def __init__(self, features, eps: float = 1e-6):\n        super(RMSNorm, self).__init__()\n        self.gamma = nn.Parameter(torch.ones(features)) \n        self.eps = eps\n\n    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:\n        rms = x.pow(2).mean(dim=-1, keepdim=True).add(self.eps).sqrt()\n        return self.gamma * x / rms\n\n# Example usage\nfeatures = 768  \nrms_norm = RMSNorm(features)\n\n# Dummy input tensor (batch_size, seq_length, features)\nx = torch.randn(10, 20, features)\nnormalized_x = rms_norm(x)\nprint(normalized_x)\n```",
+      "authorId": "cmo5m7oxw0000mf074yvfmnoo",
+      "authorName": "llmforge",
+      "problemId": "cmo5muxx300d4p0yfdlnuzxrx",
+      "images": [
+        "https://llmforge.cn/files/llmforge-uploads/posts/2026/05/8735662b280533f9.webp"
+      ],
+      "status": "PUBLISHED",
+      "views": 14,
+      "createdAt": "2026-05-19T18:06:47.135Z",
+      "updatedAt": "2026-05-25T19:43:04.123Z",
+      "_count": {
+        "comments": 0,
+        "likes": 1
+      },
+      "author": {
+        "id": "cmo5m7oxw0000mf074yvfmnoo",
+        "username": "llmforge",
+        "displayName": null,
+        "avatar": null,
+        "handle": "llmforge-duzv",
+        "role": "ADMIN",
+        "proActive": true
+      },
+      "commentCount": 0,
+      "likeCount": 1,
+      "liked": false,
+      "bookmarked": false
+    },
+    {
+      "id": "cmo5mv50p0003p0hnwld5iq67",
+      "title": "🎁 有奖面经分享 | 真实面试题 × 内测体验码",
+      "content": "分享你的面试经历，**赢取 LLMForge 内测体验码**！\n\n## 活动规则\n\n### 🎯 参与方式\n\n在评论区分享你的**真实求职面经**，包括但不限于：\n\n- 大模型算法岗、NLP 工程师、AI 应用开发等相关岗位\n- 面试过程中遇到的**手撕代码题**（越详细越好，有助于平台完善题库）\n- 面试官问的**理论题**（如 Attention、训练优化、模型架构等）\n- 整体面试流程和体验分享\n\n### 🎰 抽奖机制\n\n- 每期（每两周）系统将从有效评论中**随机抽取 5 名**幸运用户\n- 每位获奖者将获得 **LLMForge 下一期内测体验码**（优先体验新功能）\n- 有效评论要求：内容真实、具体，至少包含 1 道面试题或面试流程描述\n\n### ✅ 加分项\n\n- 分享的题目被平台收录进题库 → **额外加权**\n- 分享多场面试经历 → **每场单独参与抽奖**\n\n---\n\n## 示例格式（参考）\n\n> **公司**：某大厂 AI 部门（可匿名）  \n> **岗位**：大模型算法工程师  \n> **面试轮次**：一面技术面  \n>\n> **手撕题**：实现 Multi-Head Attention 的前向传播  \n> **理论题**：解释 LoRA 和全量微调的区别，什么时候用 LoRA？  \n> **整体感受**：考察比较基础，重点在 Transformer 原理和实际工程经验\n\n---\n\n💬 **现在就在评论区分享你的面经吧！** 每一条真实分享都是对社区的贡献，也帮助更多同学了解大模型岗位的真实考察方向。",
+      "authorId": "cmo5m7oxw0000mf074yvfmnoo",
+      "authorName": "llmforge",
+      "problemId": null,
+      "images": null,
+      "status": "PUBLISHED",
+      "views": 49,
+      "createdAt": "2026-04-19T10:38:41.449Z",
+      "updatedAt": "2026-05-26T01:13:05.354Z",
+      "_count": {
+        "comments": 0,
+        "likes": 1
+      },
+      "author": {
+        "id": "cmo5m7oxw0000mf074yvfmnoo",
+        "username": "llmforge",
+        "displayName": null,
+        "avatar": null,
+        "handle": "llmforge-duzv",
+        "role": "ADMIN",
+        "proActive": true
+      },
+      "commentCount": 0,
+      "likeCount": 1,
+      "liked": false,
+      "bookmarked": false
+    },
+    {
+      "id": "cmo5mv50l0001p0hnkql3tmft",
+      "title": "🛠️ LLMForge 问题反馈 & 功能建议",
+      "content": "欢迎来到 LLMForge 官方反馈帖！\n\n## 我们想听到你的声音\n\nLLMForge.cn 目前正在快速迭代中，**你的每一条反馈都会直接影响下一个版本的功能规划**。\n\n---\n\n### 📝 欢迎在评论区告诉我们\n\n- 🐛 **Bug 反馈**：使用过程中遇到的问题（题目错误、页面异常、判题不准确等）\n- 💡 **功能建议**：你希望平台增加哪些功能（新题目类型、学习路径、讨论功能等）\n- 🎯 **内容建议**：手撕题目的难度是否合适？描述是否清晰？有没有希望增加的知识点？\n- 📊 **体验反馈**：UI/UX 体验、页面加载速度、任何影响使用体验的问题\n\n---\n\n### 📮 直接联系我们\n\n如果你有更详细的建议，或者希望**成为 LLMForge 的开发人员**，欢迎发送简历至：\n\n**📧 qcql@me.com**\n\n我们是一支专注于 LLM 技术教育的小团队，欢迎热爱大模型、有工程能力的你加入！\n\n---\n\n*感谢每一位使用 LLMForge 的同学，你们的支持是我们持续更新的动力 🙏*",
+      "authorId": "cmo5m7oxw0000mf074yvfmnoo",
+      "authorName": "llmforge",
+      "problemId": null,
+      "images": null,
+      "status": "PUBLISHED",
+      "views": 30,
+      "createdAt": "2026-04-19T10:38:41.445Z",
+      "updatedAt": "2026-05-21T15:02:03.559Z",
+      "_count": {
+        "comments": 0,
+        "likes": 1
+      },
+      "author": {
+        "id": "cmo5m7oxw0000mf074yvfmnoo",
+        "username": "llmforge",
+        "displayName": null,
+        "avatar": null,
+        "handle": "llmforge-duzv",
+        "role": "ADMIN",
+        "proActive": true
+      },
+      "commentCount": 0,
+      "likeCount": 1,
+      "liked": false,
+      "bookmarked": false
+    }
+  ]
+}
