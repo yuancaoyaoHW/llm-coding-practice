@@ -39,6 +39,8 @@ def default_state():
         "bookmarks": [],
         "posts": [],
         "learningProgress": {},
+        "problemDrafts": {},
+        "recentRuns": {},
     }
 
 

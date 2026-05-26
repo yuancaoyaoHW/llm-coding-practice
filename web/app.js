@@ -125,7 +125,11 @@ async function loadData() {
   }
 }
 
-async function saveLocalState(patch) {
+function mergeLocalStatePatch(patch) {
+  state.localState = { ...(state.localState || {}), ...patch };
+}
+
+async function saveLocalState(patch, shouldRender = true) {
   const response = await fetch("/api/state", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -133,7 +137,22 @@ async function saveLocalState(patch) {
   });
   if (!response.ok) throw new Error(await response.text());
   state.localState = await response.json();
-  render();
+  if (shouldRender) render();
+}
+
+function saveProblemDraft(slug, code) {
+  const problemDrafts = { ...(state.localState?.problemDrafts || {}), [slug]: code };
+  mergeLocalStatePatch({ problemDrafts });
+  return saveLocalState({ problemDrafts }, false);
+}
+
+function saveRecentRun(slug, result) {
+  const recentRuns = {
+    ...(state.localState?.recentRuns || {}),
+    [slug]: { result, updatedAt: new Date().toISOString() },
+  };
+  mergeLocalStatePatch({ recentRuns });
+  return saveLocalState({ recentRuns }, false);
 }
 
 function toggleId(list, id) {
@@ -147,7 +166,7 @@ async function loadProblemDetail(slug) {
   try {
     const detail = await fetchJson(`/api/problems/${slug}`);
     state.problemDetails[slug] = detail;
-    state.editorCode[slug] = state.editorCode[slug] || starterCode(detail);
+    state.editorCode[slug] = state.editorCode[slug] ?? state.localState?.problemDrafts?.[slug] ?? starterCode(detail);
     delete state.detailErrors[slug];
   } catch (error) {
     state.detailErrors[slug] = error;
@@ -397,7 +416,9 @@ function renderProblemDetail(path) {
     `;
   }
   const code = state.editorCode[slug] ?? starterCode(detail);
-  const result = state.runResults[slug];
+  const recentRun = state.localState?.recentRuns?.[slug];
+  const result = state.runResults[slug] ?? recentRun?.result;
+  const recentRunLabel = recentRun && !state.runResults[slug] ? `<p class="local-state-note">本地最近运行 · ${escapeHtml(new Date(recentRun.updatedAt).toLocaleString())}</p>` : "";
   const activeCaseIndex = state.publicTestCases[slug] ?? 0;
   const activeCase = detail.testCases[activeCaseIndex] || detail.testCases[0];
   return `
@@ -419,6 +440,7 @@ function renderProblemDetail(path) {
           </div>
           <textarea data-code-editor="${escapeHtml(slug)}" spellcheck="false">${escapeHtml(code)}</textarea>
           <h2>运行结果</h2>
+          ${recentRunLabel}
           <div class="practice-output">${renderRunResult(result)}</div>
         </article>
         <article class="practice-tests">
@@ -519,8 +541,16 @@ async function runProblemTests(slug) {
     });
     const payload = await response.json();
     state.runResults[slug] = response.ok ? payload : { error: JSON.stringify(payload, null, 2) };
+    saveRecentRun(slug, state.runResults[slug]).catch((error) => {
+      state.error = error;
+      render();
+    });
   } catch (error) {
     state.runResults[slug] = { error: error.stack || error.message };
+    saveRecentRun(slug, state.runResults[slug]).catch((saveError) => {
+      state.error = saveError;
+      render();
+    });
   } finally {
     state.running.delete(slug);
     render();
@@ -832,6 +862,10 @@ document.addEventListener("click", (event) => {
   if (loadSolution) {
     const slug = loadSolution.dataset.loadSolution;
     state.editorCode[slug] = state.problemDetails[slug].solutionCode;
+    saveProblemDraft(slug, state.editorCode[slug]).catch((error) => {
+      state.error = error;
+      render();
+    });
     render();
   }
   const runButton = event.target.closest("[data-run-tests]");
@@ -963,7 +997,12 @@ document.addEventListener("input", (event) => {
     input.setSelectionRange(caret, caret);
   }
   if (event.target.matches("[data-code-editor]")) {
-    state.editorCode[event.target.dataset.codeEditor] = event.target.value;
+    const slug = event.target.dataset.codeEditor;
+    state.editorCode[slug] = event.target.value;
+    saveProblemDraft(slug, event.target.value).catch((error) => {
+      state.error = error;
+      render();
+    });
   }
 });
 
@@ -984,9 +1023,6 @@ document.addEventListener("change", (event) => {
       state.error = error;
       render();
     });
-  }
-  if (event.target.matches("[data-code-editor]")) {
-    state.editorCode[event.target.dataset.codeEditor] = event.target.value;
   }
 });
 

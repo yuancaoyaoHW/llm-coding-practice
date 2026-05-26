@@ -85,13 +85,27 @@ class ServerApiTest(unittest.TestCase):
                         "REVIEW_REQUIRED",
                     )
 
+                    initial_state = get_json(port, "/api/state")
+                    self.assertIn("problemDrafts", initial_state)
+                    self.assertIn("recentRuns", initial_state)
+                    self.assertEqual(initial_state["problemDrafts"], {})
+                    self.assertEqual(initial_state["recentRuns"], {})
+
                     updated = post_json(
                         port,
                         "/api/state",
-                        {"session": {"email": "local@example.test"}, "favorites": ["weight-init"]},
+                        {
+                            "session": {"email": "local@example.test"},
+                            "favorites": ["weight-init"],
+                            "problemDrafts": {"weight-init": "draft code"},
+                            "recentRuns": {"weight-init": {"ok": True}},
+                        },
                     )
                     self.assertEqual(updated["session"]["email"], "local@example.test")
-                    self.assertEqual(get_json(port, "/api/state")["favorites"], ["weight-init"])
+                    state = get_json(port, "/api/state")
+                    self.assertEqual(state["favorites"], ["weight-init"])
+                    self.assertEqual(state["problemDrafts"]["weight-init"], "draft code")
+                    self.assertTrue(state["recentRuns"]["weight-init"]["ok"])
 
                     status, payload = post_json(
                         port, "/api/run", {"slug": "missing", "code": "print('x')"}, with_status=True

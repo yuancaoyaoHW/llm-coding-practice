@@ -981,6 +981,12 @@ h1 {
   color: var(--muted);
 }
 
+.local-state-note {
+  margin: -4px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .run-case-card,
 .run-stream {
   border: 1px solid var(--line);

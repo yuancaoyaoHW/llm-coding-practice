@@ -84,6 +84,15 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn('data-run-traceback', self.app_js)
         self.assertNotIn('<pre class="run-output">${escapeHtml(renderRunResult(result))}</pre>', self.app_js)
 
+    def test_problem_detail_persists_draft_and_recent_run_locally(self):
+        self.assertIn("problemDrafts", self.app_js)
+        self.assertIn("recentRuns", self.app_js)
+        self.assertIn("state.localState?.problemDrafts?.[slug]", self.app_js)
+        self.assertIn("saveProblemDraft", self.app_js)
+        self.assertIn("saveRecentRun", self.app_js)
+        self.assertIn("本地最近运行", self.app_js)
+        self.assertNotIn("remote submission", self.app_js.lower())
+
     def test_uses_markdown_it_and_katex_for_markdown_rendering(self):
         self.assertIn("markdown-it", self.index_html)
         self.assertIn("katex", self.index_html)
