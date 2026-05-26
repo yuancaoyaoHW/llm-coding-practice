@@ -113,13 +113,22 @@ class ServerApiTest(unittest.TestCase):
                     self.assertEqual(status, 404)
                     self.assertEqual(payload["error"], "problem not found")
 
-                    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-                    conn.request("GET", "/problems")
-                    response = conn.getresponse()
-                    html = response.read().decode("utf-8")
-                    conn.close()
-                    self.assertEqual(response.status, 200)
-                    self.assertIn('id="app"', html)
+                    for spa_path in (
+                        "/problems",
+                        "/interview",
+                        "/learning",
+                        "/papers",
+                        "/discuss",
+                        "/login",
+                        "/register",
+                    ):
+                        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                        conn.request("GET", spa_path)
+                        response = conn.getresponse()
+                        html = response.read().decode("utf-8")
+                        conn.close()
+                        self.assertEqual(response.status, 200, spa_path)
+                        self.assertIn('id="app"', html, spa_path)
                 finally:
                     httpd.shutdown()
                     thread.join(timeout=2)

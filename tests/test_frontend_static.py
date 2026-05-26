@@ -11,6 +11,7 @@ INDEX_HTML = ROOT / "web" / "index.html"
 PACKAGE_JSON = ROOT / "package.json"
 VITE_CONFIG = ROOT / "vite.config.js"
 SRC_MAIN = ROOT / "src" / "main.jsx"
+SRC_PAGES = ROOT / "src" / "pages.jsx"
 PROBLEMS_JSON = ROOT / "data" / "problems.json"
 
 
@@ -45,6 +46,28 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn("from 'react-dom/client'", src_main)
         self.assertRegex(self.index_html, r'<script type="module" crossorigin src="/assets/[^"]+\.js"></script>')
         self.assertNotIn('src="/app.js"', self.index_html)
+
+    def test_react_pages_cover_legacy_routes_and_local_interactions(self):
+        self.assertTrue(SRC_PAGES.exists(), "src/pages.jsx should contain migrated React pages")
+        pages = SRC_PAGES.read_text(encoding="utf-8")
+        main = SRC_MAIN.read_text(encoding="utf-8")
+
+        for route in ("/problems", "/interview", "/learning", "/papers", "/discuss", "/login", "/register"):
+            self.assertIn(route, pages)
+        for component in ("ProblemsPage", "InterviewPage", "LearningPage", "PapersPage", "DiscussPage", "AuthPage"):
+            self.assertIn(component, pages)
+        for marker in (
+            "data-problem-filters",
+            "data-interview-category",
+            "data-toggle-answer",
+            "data-toggle-progress",
+            "data-paper-category",
+            "data-new-post-form",
+            "data-auth-form",
+        ):
+            self.assertIn(marker, pages)
+        self.assertIn("renderPage", main)
+        self.assertNotIn("React/Vite frontend scaffold", main)
 
     def test_theme_click_handler_uses_dedicated_toggle_attribute(self):
         self.assertIn("data-theme-toggle", self.app_js)
