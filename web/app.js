@@ -51,6 +51,11 @@ const state = {
   error: null,
   loading: true,
   theme: localStorage.getItem("theme") || "light",
+  problemFilters: {
+    search: "",
+    difficulty: "全部难度",
+    category: "全部分类",
+  },
 };
 
 document.documentElement.dataset.theme = state.theme;
@@ -170,31 +175,96 @@ function statItem(value, label) {
   return `<div><strong>${escapeHtml(value)}</strong><span>${label}</span></div>`;
 }
 
+function problemDifficultyLabel(value) {
+  return { EASY: "简单", MEDIUM: "中等", HARD: "困难" }[value] || value;
+}
+
+function filteredProblems() {
+  const filters = state.problemFilters;
+  return state.data.problems.problems.filter((item) => {
+    const text = `${item.title} ${item.slug} ${item.category} ${item.difficulty}`.toLowerCase();
+    const matchesSearch = text.includes(filters.search.trim().toLowerCase());
+    const matchesDifficulty =
+      filters.difficulty === "全部难度" || item.difficulty === filters.difficulty;
+    const matchesCategory = filters.category === "全部分类" || item.category === filters.category;
+    return matchesSearch && matchesDifficulty && matchesCategory;
+  });
+}
+
 function renderProblems() {
-  const items = state.data.problems.problems.slice(0, 9);
+  const items = filteredProblems();
+  const filters = state.problemFilters;
+  const difficulties = ["全部难度", "EASY", "MEDIUM", "HARD"];
+  const categories = [
+    "全部分类",
+    ...Array.from(new Set(state.data.problems.problems.map((item) => item.category))).sort(),
+  ];
   return `
     ${pageHero("/problems")}
     ${statStrip()}
-    <section class="toolbar-band">
-      <input type="search" placeholder="搜索题目、slug 或分类" aria-label="搜索题目" />
-      <select aria-label="难度"><option>全部难度</option><option>easy</option><option>medium</option><option>hard</option></select>
-      <button type="button">重置</button>
+    <section class="toolbar-band" data-problem-filters>
+      <input type="search" data-filter="search" value="${escapeHtml(filters.search)}" placeholder="搜索题目、slug 或分类" aria-label="搜索题目" />
+      <select data-filter="difficulty" aria-label="难度">
+        ${difficulties
+          .map(
+            (difficulty) =>
+              `<option value="${difficulty}" ${filters.difficulty === difficulty ? "selected" : ""}>${escapeHtml(problemDifficultyLabel(difficulty))}</option>`,
+          )
+          .join("")}
+      </select>
+      <select data-filter="category" aria-label="分类">
+        ${categories
+          .map(
+            (category) =>
+              `<option value="${escapeHtml(category)}" ${filters.category === category ? "selected" : ""}>${escapeHtml(category)}</option>`,
+          )
+          .join("")}
+      </select>
+      <button type="button" data-reset-problems>重置</button>
     </section>
-    <section class="card-grid">
-      ${items
-        .map(
-          (item) => `
-            <article class="item-card">
-              <div class="card-topline">
-                <span class="badge">${escapeHtml(item.difficulty)}</span>
-                <span>${escapeHtml(item.category)}</span>
-              </div>
-              <h2>${escapeHtml(item.title)}</h2>
-              <p>${escapeHtml(item.slug)} · ${item.testCaseCount} public cases</p>
-            </article>
-          `,
-        )
-        .join("")}
+    <p class="result-summary">显示 ${items.length} / ${state.data.problems.count} 道题</p>
+    <section class="problem-grid">
+      ${
+        items.length
+          ? items
+              .map(
+                (item) => `
+                  <a class="item-card problem-card" href="/problems/${item.slug}" data-link>
+                    <div class="card-topline">
+                      <span class="badge difficulty-${item.difficulty.toLowerCase()}">${escapeHtml(problemDifficultyLabel(item.difficulty))}</span>
+                      <span>${escapeHtml(item.category)}</span>
+                    </div>
+                    <h2>${escapeHtml(item.title)}</h2>
+                    <p>${escapeHtml(item.slug)} · ${item.testCaseCount} public cases</p>
+                    <div class="problem-card-footer">
+                      <span>本地公开测试</span>
+                      <span>查看详情</span>
+                    </div>
+                  </a>
+                `,
+              )
+              .join("")
+          : `<article class="empty-state"><h2>没有匹配的题目</h2><p>换一个关键词，或重置筛选条件。</p></article>`
+      }
+    </section>
+  `;
+}
+
+function renderProblemLanding(path) {
+  const slug = path.split("/").filter(Boolean)[1];
+  const problem = state.data.problems.problems.find((item) => item.slug === slug);
+  if (!problem) {
+    return `
+      ${pageHero("/problems")}
+      <section class="notice"><h1>题目不存在</h1><p>${escapeHtml(slug)}</p></section>
+    `;
+  }
+  return `
+    ${pageHero("/problems")}
+    <section class="notice">
+      <p class="eyebrow">${escapeHtml(problem.category)} · ${escapeHtml(problemDifficultyLabel(problem.difficulty))}</p>
+      <h1>${escapeHtml(problem.title)}</h1>
+      <p>${escapeHtml(problem.slug)} 已进入详情路由，完整本地 runner 会在下一步实现。</p>
     </section>
   `;
 }
@@ -320,6 +390,7 @@ function renderRoute() {
   if (state.loading) return loadingView();
   if (state.error) return errorView();
   if (path === "/problems") return renderProblems();
+  if (path.startsWith("/problems/")) return renderProblemLanding(path);
   if (path === "/interview") return renderInterview();
   if (path === "/learning") return renderLearning();
   if (path === "/papers") return renderPapers();
@@ -340,6 +411,32 @@ document.addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-theme]")) {
     setTheme(state.theme === "dark" ? "light" : "dark");
+  }
+  if (event.target.closest("[data-reset-problems]")) {
+    state.problemFilters = { search: "", difficulty: "全部难度", category: "全部分类" };
+    render();
+  }
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.matches("[data-filter='search']")) {
+    const caret = event.target.selectionStart;
+    state.problemFilters.search = event.target.value;
+    render();
+    const input = document.querySelector("[data-filter='search']");
+    input.focus();
+    input.setSelectionRange(caret, caret);
+  }
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.matches("[data-filter='difficulty']")) {
+    state.problemFilters.difficulty = event.target.value;
+    render();
+  }
+  if (event.target.matches("[data-filter='category']")) {
+    state.problemFilters.category = event.target.value;
+    render();
   }
 });
 

@@ -208,7 +208,7 @@ h1 {
 
 .toolbar-band {
   display: grid;
-  grid-template-columns: 1fr 180px auto;
+  grid-template-columns: 1fr 160px 180px auto;
   gap: 10px;
   margin-bottom: 24px;
   padding: 14px;
@@ -237,6 +237,18 @@ h1 {
   gap: 14px;
 }
 
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.result-summary {
+  margin: -6px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .item-card,
 .list-row,
 .notice,
@@ -250,6 +262,19 @@ h1 {
 .item-card {
   min-height: 178px;
   padding: 18px;
+}
+
+.problem-card {
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.problem-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .card-topline,
@@ -286,6 +311,39 @@ h1 {
   color: var(--accent);
   font-size: 12px;
   font-weight: 700;
+}
+
+.difficulty-easy {
+  color: #047857;
+  border-color: rgba(4, 120, 87, 0.32);
+}
+
+.difficulty-medium {
+  color: var(--warm);
+  border-color: rgba(180, 83, 9, 0.32);
+}
+
+.difficulty-hard {
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.32);
+}
+
+.problem-card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 28px;
+  background: var(--surface);
 }
 
 .list-panel {
@@ -370,6 +428,7 @@ h1 {
 
   .stats-strip,
   .card-grid,
+  .problem-grid,
   .toolbar-band {
     grid-template-columns: 1fr;
   }
