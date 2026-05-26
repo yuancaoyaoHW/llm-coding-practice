@@ -1,0 +1,111 @@
+import http.client
+import json
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+
+APP_DIR = Path(__file__).resolve().parents[1] / "app"
+sys.path.insert(0, str(APP_DIR))
+import server  # noqa: E402
+
+
+class ServerApiTest(unittest.TestCase):
+    def test_public_section_api_and_local_state_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            data_dir.mkdir()
+            (data_dir / "problems.json").write_text(
+                json.dumps({"count": 0, "problems": []}), encoding="utf-8"
+            )
+            (data_dir / "interview.json").write_text(
+                json.dumps({"count": 1, "questionCount": 1, "categories": []}),
+                encoding="utf-8",
+            )
+            (data_dir / "learning_paths.json").write_text(
+                json.dumps({"count": 1, "learningPaths": [{"id": "l1"}]}),
+                encoding="utf-8",
+            )
+            (data_dir / "papers.json").write_text(
+                json.dumps({"count": 1, "papers": [{"id": "p1"}]}), encoding="utf-8"
+            )
+            (data_dir / "posts.json").write_text(
+                json.dumps({"count": 1, "posts": [{"id": "post1"}]}), encoding="utf-8"
+            )
+            (data_dir / "post_config.json").write_text(
+                json.dumps({"config": {"discussionMode": "REVIEW_REQUIRED"}}),
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(server, "ROOT", root), mock.patch.object(
+                server, "WEB_DIR", root / "web"
+            ), mock.patch.object(
+                server, "DATA_FILE", data_dir / "problems.json"
+            ), mock.patch.object(
+                server, "STATE_FILE", data_dir / "local_state.json"
+            ):
+                httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+                thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    port = httpd.server_address[1]
+                    self.assertEqual(get_json(port, "/api/interview")["questionCount"], 1)
+                    self.assertEqual(get_json(port, "/api/learning-paths")["count"], 1)
+                    self.assertEqual(get_json(port, "/api/papers")["count"], 1)
+                    self.assertEqual(get_json(port, "/api/posts")["count"], 1)
+                    self.assertEqual(
+                        get_json(port, "/api/posts/config")["config"]["discussionMode"],
+                        "REVIEW_REQUIRED",
+                    )
+
+                    updated = post_json(
+                        port,
+                        "/api/state",
+                        {"session": {"email": "local@example.test"}, "favorites": ["weight-init"]},
+                    )
+                    self.assertEqual(updated["session"]["email"], "local@example.test")
+                    self.assertEqual(get_json(port, "/api/state")["favorites"], ["weight-init"])
+
+                    status, payload = post_json(
+                        port, "/api/run", {"slug": "missing", "code": "print('x')"}, with_status=True
+                    )
+                    self.assertEqual(status, 404)
+                    self.assertEqual(payload["error"], "problem not found")
+                finally:
+                    httpd.shutdown()
+                    thread.join(timeout=2)
+                    httpd.server_close()
+
+
+def get_json(port, path):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    conn.request("GET", path)
+    response = conn.getresponse()
+    body = response.read().decode("utf-8")
+    conn.close()
+    if response.status != 200:
+        raise AssertionError(f"GET {path} returned {response.status}: {body}")
+    return json.loads(body)
+
+
+def post_json(port, path, payload, with_status=False):
+    body = json.dumps(payload).encode("utf-8")
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    conn.request("POST", path, body=body, headers={"Content-Type": "application/json"})
+    response = conn.getresponse()
+    text = response.read().decode("utf-8")
+    conn.close()
+    parsed = json.loads(text)
+    if with_status:
+        return response.status, parsed
+    if response.status != 200:
+        raise AssertionError(f"POST {path} returned {response.status}: {text}")
+    return parsed
+
+
+if __name__ == "__main__":
+    unittest.main()

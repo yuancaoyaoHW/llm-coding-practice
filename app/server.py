@@ -12,10 +12,48 @@ from judge import run_submission
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
 DATA_FILE = ROOT / "data" / "problems.json"
+STATE_FILE = ROOT / "data" / "local_state.json"
+DATA_ENDPOINTS = {
+    "/api/interview": "interview.json",
+    "/api/learning-paths": "learning_paths.json",
+    "/api/papers": "papers.json",
+    "/api/posts": "posts.json",
+    "/api/posts/config": "post_config.json",
+}
 
 
 def load_data():
     return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+
+
+def load_json_file(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def default_state():
+    return {
+        "session": None,
+        "favorites": [],
+        "mastered": [],
+        "likes": [],
+        "bookmarks": [],
+        "posts": [],
+        "learningProgress": {},
+    }
+
+
+def load_state():
+    if not STATE_FILE.exists():
+        return default_state()
+    return load_json_file(STATE_FILE)
+
+
+def save_state(state):
+    STATE_FILE.parent.mkdir(exist_ok=True)
+    STATE_FILE.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -29,6 +67,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
+        if path in DATA_ENDPOINTS:
+            self.send_json(200, load_json_file(ROOT / "data" / DATA_ENDPOINTS[path]))
+            return
+
+        if path == "/api/state":
+            self.send_json(200, load_state())
+            return
+
         if path == "/api/problems":
             data = load_data()
             self.send_json(
@@ -73,6 +119,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = unquote(urlparse(self.path).path)
+        if path == "/api/state":
+            length = int(self.headers.get("Content-Length", "0"))
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                self.send_json(400, {"error": "state payload must be an object"})
+                return
+            state = {**load_state(), **payload}
+            save_state(state)
+            self.send_json(200, state)
+            return
+
         if path != "/api/run":
             self.send_json(404, {"error": "not found"})
             return
