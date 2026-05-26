@@ -870,6 +870,27 @@ h1 {
   color: inherit;
 }
 
+.case-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.case-tabs button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.case-tabs button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .test-list {
   display: grid;
   gap: 10px;
@@ -887,7 +908,24 @@ h1 {
   color: var(--muted);
 }
 
+.case-io-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.case-io-grid span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .test-case pre,
+.case-io-grid pre,
 .run-output {
   overflow: auto;
   white-space: pre-wrap;

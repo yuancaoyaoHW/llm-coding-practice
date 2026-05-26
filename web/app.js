@@ -60,6 +60,7 @@ const state = {
   detailErrors: {},
   loadingDetails: new Set(),
   editorCode: {},
+  publicTestCases: {},
   runResults: {},
   running: new Set(),
   localState: null,
@@ -397,6 +398,8 @@ function renderProblemDetail(path) {
   }
   const code = state.editorCode[slug] ?? starterCode(detail);
   const result = state.runResults[slug];
+  const activeCaseIndex = state.publicTestCases[slug] ?? 0;
+  const activeCase = detail.testCases[activeCaseIndex] || detail.testCases[0];
   return `
     <section class="problem-detail-hero">
       <a href="/problems" data-link>← 返回题库</a>
@@ -420,19 +423,36 @@ function renderProblemDetail(path) {
         </article>
         <article class="practice-tests">
           <h2>公开测试</h2>
-          <div class="test-list">
+          <div class="case-tabs" role="tablist" aria-label="公开测试用例">
             ${detail.testCases
               .map(
-                (test) => `
-                  <section class="test-case">
-                    <strong>${escapeHtml(test.name)}</strong>
-                    <p>${escapeHtml(test.desc || "公开样例")}</p>
-                    <pre>input:\n${escapeHtml(test.input)}\n\nexpected:\n${escapeHtml(test.expectedOutput)}</pre>
-                  </section>
+                (test, index) => `
+                  <button
+                    type="button"
+                    class="${index === activeCaseIndex ? "active" : ""}"
+                    data-public-case-tab="${escapeHtml(slug)}"
+                    data-case-index="${index}"
+                    aria-selected="${index === activeCaseIndex ? "true" : "false"}"
+                    role="tab"
+                  >${escapeHtml(test.name || `Case ${index + 1}`)}</button>
                 `,
               )
               .join("")}
           </div>
+          <section class="test-case" data-public-case-panel role="tabpanel">
+            <strong>${escapeHtml(activeCase?.name || "Case 1")}</strong>
+            <p>${escapeHtml(activeCase?.desc || "公开样例")}</p>
+            <div class="case-io-grid">
+              <div data-public-case-input>
+                <span>input</span>
+                <pre>${escapeHtml(activeCase?.input || "")}</pre>
+              </div>
+              <div data-public-case-expected>
+                <span>expected</span>
+                <pre>${escapeHtml(activeCase?.expectedOutput || "")}</pre>
+              </div>
+            </div>
+          </section>
         </article>
       </section>
       <article class="detail-copy">
@@ -796,6 +816,11 @@ document.addEventListener("click", (event) => {
   const runButton = event.target.closest("[data-run-tests]");
   if (runButton) {
     runProblemTests(runButton.dataset.runTests);
+  }
+  const publicCaseButton = event.target.closest("[data-public-case-tab]");
+  if (publicCaseButton) {
+    state.publicTestCases[publicCaseButton.dataset.publicCaseTab] = Number(publicCaseButton.dataset.caseIndex);
+    render();
   }
   const categoryButton = event.target.closest("[data-interview-category]");
   if (categoryButton) {

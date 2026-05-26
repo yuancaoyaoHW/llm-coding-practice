@@ -1,3 +1,4 @@
+import json
 import re
 import subprocess
 import unittest
@@ -7,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "web" / "app.js"
 INDEX_HTML = ROOT / "web" / "index.html"
+PROBLEMS_JSON = ROOT / "data" / "problems.json"
 
 
 class FrontendStaticTest(unittest.TestCase):
@@ -14,6 +16,7 @@ class FrontendStaticTest(unittest.TestCase):
     def setUpClass(cls):
         cls.app_js = APP_JS.read_text(encoding="utf-8")
         cls.index_html = INDEX_HTML.read_text(encoding="utf-8")
+        cls.problems = json.loads(PROBLEMS_JSON.read_text(encoding="utf-8"))
 
     def test_theme_click_handler_uses_dedicated_toggle_attribute(self):
         self.assertIn("data-theme-toggle", self.app_js)
@@ -51,6 +54,24 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertLess(bench_index, copy_index)
         self.assertLess(editor_index, description_index)
         self.assertLess(description_index, explanation_index)
+
+    def test_problem_detail_renders_public_test_tabs_from_problem_data(self):
+        weight_init = next(item for item in self.problems["problems"] if item["slug"] == "weight-init")
+        self.assertEqual("torch.empty(256, 512)", weight_init["testCases"][0]["input"])
+        self.assertEqual("mean: -0.00025", weight_init["testCases"][0]["expectedOutput"])
+        self.assertEqual("std: 0.044202", weight_init["testCases"][1]["expectedOutput"])
+
+        self.assertIn("publicTestCases", self.app_js)
+        self.assertIn("data-public-case-tab", self.app_js)
+        self.assertIn("data-public-case-panel", self.app_js)
+        self.assertIn("data-public-case-input", self.app_js)
+        self.assertIn("data-public-case-expected", self.app_js)
+        self.assertIn("aria-selected", self.app_js)
+        self.assertRegex(
+            self.app_js,
+            re.compile(r"const activeCaseIndex = state\.publicTestCases\[slug\] \?\? 0;"),
+        )
+        self.assertIn('const publicCaseButton = event.target.closest("[data-public-case-tab]");', self.app_js)
 
     def test_uses_markdown_it_and_katex_for_markdown_rendering(self):
         self.assertIn("markdown-it", self.index_html)
