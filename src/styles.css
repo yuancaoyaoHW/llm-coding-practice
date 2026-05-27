@@ -438,8 +438,12 @@ h2 {
   padding-top: 10px;
 }
 
+.page-shell:has(.problem-workspace) {
+  max-width: none;
+}
+
 .problem-detail-hero {
-  padding: 20px 24px 12px;
+  padding: 20px 16px 12px;
 }
 
 .problem-detail-hero h1 {

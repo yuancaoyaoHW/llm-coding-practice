@@ -43,6 +43,19 @@ async function waitForServer(url) {
 }
 
 
+test('desktop problem detail workspace uses the available width', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/problems/rope', { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+  const workspace = page.locator('.problem-workspace');
+  await expect(workspace).toBeVisible();
+
+  const box = await workspace.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box.x).toBeLessThanOrEqual(80);
+  expect(box.width).toBeGreaterThanOrEqual(1760);
+});
+
 test('mobile workspace tabs show one pane at a time', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/problems/vit-patch', { waitUntil: 'domcontentloaded', timeout: 60000 });
