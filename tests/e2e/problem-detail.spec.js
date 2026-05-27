@@ -43,6 +43,22 @@ async function waitForServer(url) {
 }
 
 
+test('problem detail editor unwraps legacy python draft state', async ({ page }) => {
+  await page.request.post('/api/state', {
+    data: {
+      problemDrafts: {
+        rope: JSON.stringify({ python: 'import torch\n\ndef apply_rope(q, k):\n    return q, k' }),
+      },
+    },
+  });
+  await page.goto('/problems/rope', { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+  const editor = page.locator('.monaco-editor');
+  await expect(editor).toBeVisible();
+  await expect(editor).toContainText('import torch');
+  await expect(editor).not.toContainText('{"python"');
+});
+
 test('desktop problem detail workspace uses the available width', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/problems/rope', { waitUntil: 'domcontentloaded', timeout: 60000 });

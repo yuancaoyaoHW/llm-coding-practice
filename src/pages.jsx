@@ -15,6 +15,15 @@ export const navItems = [
 
 const markdown = new MarkdownIt({ html: false, linkify: true });
 
+function normalizeProblemDraft(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('{')) return value;
+  const parsed = JSON.parse(trimmed);
+  if (typeof parsed.python === 'string') return parsed.python;
+  return value;
+}
+
 const pageMeta = {
   '/problems': ['Problems', '手撕代码', '掌握大模型核心算法，从基础到进阶'],
   '/interview': ['Interview', '大模型面试题库', '覆盖架构、训练、RAG、Agent、对齐等方向的系统化问答。'],
@@ -163,7 +172,7 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
   const [activeDetailTab, setActiveDetailTab] = useState('description');
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('problem');
   const [activeCase, setActiveCase] = useState(0);
-  const [code, setCode] = useState(localState.problemDrafts?.[slug] || '');
+  const [code, setCode] = useState(normalizeProblemDraft(localState.problemDrafts?.[slug]));
   const [runResult, setRunResult] = useState(localState.recentRuns?.[slug]?.result || null);
   const [running, setRunning] = useState(false);
 
@@ -175,7 +184,7 @@ export function ProblemDetailPage({ data, localState, onLocalStateChange, path, 
       .then((payload) => {
         if (!active) return;
         setDetail(payload);
-        setCode(localState.problemDrafts?.[slug] || payload.starterCode || '');
+        setCode(normalizeProblemDraft(localState.problemDrafts?.[slug]) || payload.starterCode || '');
       })
       .catch((reason) => {
         if (active) setError(reason instanceof Error ? reason.message : String(reason));
