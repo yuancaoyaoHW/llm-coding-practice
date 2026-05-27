@@ -30,3 +30,13 @@ Observed scope:
 - Signature mismatches are concrete runner errors or inputs that contradict the stated public contract. Examples: `ring-attention` is missing `num_devices`; `noise-schedule` uses pseudo-code input; `leaky-relu` case 2 expects slope `0.2` but does not pass `negative_slope`.
 - Judge capability gaps are structural/property checks the current literal comparison cannot express. Examples: `gpt2-block` expects `通过结构校验`; `kv-cache` expects `d_model=64,num_heads=4`; `ema-update` expects `tensor(...)`; `droppath` expects all values equal `1.0`; `linear` and `adam` expect object metadata.
 - No slug is classified as a reference implementation bug yet because the observed failures are explained first by random inputs, malformed cases, or comparison capability gaps.
+
+## PLAN-03 Residuals
+
+After deterministic data fixes, `python3 -m unittest tests.test_reference_solutions` exercises all 95 problems and leaves 8 residual slugs / 16 cases:
+
+- `mha`, `cross-attention`: class forward methods require multiple runtime tensors, but the current runner only passes one non-scalar argument to class instances.
+- `linear-regression`, `bpe`: committed examples require calling methods on constructed helper classes, which the current runner cannot express.
+- `linear`, `adam`, `kv-cache`, `gpt2-block`: committed expectations assert object metadata or structural properties rather than literal numeric outputs.
+
+These residuals are no longer data randomness or pseudo-input issues; they are judge/runner capability gaps for PLAN-05.
