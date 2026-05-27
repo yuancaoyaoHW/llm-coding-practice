@@ -129,6 +129,26 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn('data-active-workspace="editor"', styles)
         self.assertIn('grid-template-columns', styles)
 
+    def test_react_list_routes_have_committed_layout_styles(self):
+        styles = SRC_STYLES.read_text(encoding="utf-8")
+
+        for selector in (
+            ".site-header",
+            ".brand",
+            ".nav-links",
+            ".page-shell",
+            ".page-hero",
+            ".progress-card",
+            ".problem-toolbar",
+            ".problem-grid",
+            ".item-card",
+            ".split-layout",
+            ".list-panel",
+            ".toolbar-band",
+            ".auth-layout",
+        ):
+            self.assertIn(selector, styles)
+
     def test_react_pages_render_markdown_and_katex_in_react_path(self):
         pages = SRC_PAGES.read_text(encoding="utf-8")
 
