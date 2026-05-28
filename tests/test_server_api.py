@@ -14,6 +14,55 @@ import server  # noqa: E402
 
 
 class ServerApiTest(unittest.TestCase):
+    def test_problem_detail_unwraps_legacy_python_starter_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            data_dir.mkdir()
+            solution_file = root / "solutions" / "causal-attention.py"
+            solution_file.parent.mkdir()
+            solution_file.write_text("def causal_attention(Q, K, V):\n    return V\n", encoding="utf-8")
+            (data_dir / "problems.json").write_text(
+                json.dumps(
+                    {
+                        "count": 1,
+                        "problems": [
+                            {
+                                "title": "Causal Self-Attention",
+                                "slug": "causal-attention",
+                                "difficulty": "MEDIUM",
+                                "category": "注意力机制",
+                                "sourceUrl": "https://llmforge.cn/problems/causal-attention",
+                                "starterCode": json.dumps(
+                                    {"python": "import torch\n\ndef causal_attention(Q, K, V):\n    pass"}
+                                ),
+                                "solutionFile": "solutions/causal-attention.py",
+                                "testCases": [],
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(server, "ROOT", root), mock.patch.object(
+                server, "DATA_FILE", data_dir / "problems.json"
+            ):
+                httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+                thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    payload = get_json(httpd.server_address[1], "/api/problems/causal-attention")
+                finally:
+                    httpd.shutdown()
+                    thread.join(timeout=2)
+                    httpd.server_close()
+
+            self.assertEqual(
+                "import torch\n\ndef causal_attention(Q, K, V):\n    pass",
+                payload["starterCode"],
+            )
+
     def test_state_api_unwraps_legacy_python_problem_drafts(self):
         with tempfile.TemporaryDirectory() as tmp:
             state_file = Path(tmp) / "local_state.json"

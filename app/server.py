@@ -23,7 +23,14 @@ DATA_ENDPOINTS = {
 
 
 def load_data():
-    return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    problems = data.get("problems")
+    if isinstance(problems, list):
+        data = {
+            **data,
+            "problems": [normalize_problem_code_fields(item) for item in problems],
+        }
+    return data
 
 
 def load_json_file(path):
@@ -64,6 +71,17 @@ def normalize_state(state):
         **state,
         "problemDrafts": {
             slug: normalize_problem_draft(draft) for slug, draft in drafts.items()
+        },
+    }
+
+
+def normalize_problem_code_fields(problem):
+    return {
+        **problem,
+        **{
+            key: normalize_problem_draft(problem[key])
+            for key in ("starterCode", "solutionCode")
+            if key in problem
         },
     }
 
