@@ -44,14 +44,39 @@ def default_state():
     }
 
 
+def normalize_problem_draft(value):
+    if not isinstance(value, str):
+        return value
+    trimmed = value.strip()
+    if not trimmed.startswith("{"):
+        return value
+    parsed = json.loads(trimmed)
+    if isinstance(parsed, dict) and isinstance(parsed.get("python"), str):
+        return parsed["python"]
+    return value
+
+
+def normalize_state(state):
+    drafts = state.get("problemDrafts")
+    if not isinstance(drafts, dict):
+        return state
+    return {
+        **state,
+        "problemDrafts": {
+            slug: normalize_problem_draft(draft) for slug, draft in drafts.items()
+        },
+    }
+
+
 def load_state():
     if not STATE_FILE.exists():
         return default_state()
-    return load_json_file(STATE_FILE)
+    return normalize_state(load_json_file(STATE_FILE))
 
 
 def save_state(state):
     STATE_FILE.parent.mkdir(exist_ok=True)
+    state = normalize_state(state)
     STATE_FILE.write_text(
         json.dumps(state, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

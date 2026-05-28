@@ -14,6 +14,30 @@ import server  # noqa: E402
 
 
 class ServerApiTest(unittest.TestCase):
+    def test_state_api_unwraps_legacy_python_problem_drafts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            state_file = Path(tmp) / "local_state.json"
+            state_file.write_text(
+                json.dumps(
+                    {
+                        "problemDrafts": {
+                            "causal-attention": json.dumps(
+                                {"python": "import torch\n\ndef causal_attention(Q, K, V):\n    pass"}
+                            )
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with mock.patch.object(server, "STATE_FILE", state_file):
+                state = server.load_state()
+
+            self.assertEqual(
+                "import torch\n\ndef causal_attention(Q, K, V):\n    pass",
+                state["problemDrafts"]["causal-attention"],
+            )
+
     def test_public_section_api_and_local_state_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
